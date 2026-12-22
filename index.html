@@ -61,6 +61,26 @@ mark{background:var(--mark);color:#17203a;border-radius:4px;padding:0 3px;font-w
 #mic{background:var(--card);color:var(--text);border:2px solid var(--btn)}
 #mic.rec{color:#fff;border-color:var(--bad)}
 .rate{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.play{display:grid;grid-template-columns:1fr 1fr}
+.play button:first-child{min-width:0}
+/* компактная карточка */
+body{padding-top:8px}
+h1{font-size:15px;margin-bottom:6px}
+select{padding:8px 12px}
+.bar{margin:8px 0 2px;height:6px}
+#card{margin:8px 0;padding:8px 12px 12px}
+#word{font-size:clamp(34px,11vw,48px);margin:0 0 4px}
+#stress{font-size:19px;padding:3px 12px}
+#tip{font-size:13px;margin-top:4px;line-height:1.3;max-width:38ch}
+.play{margin-top:8px}
+.play button,#show{min-height:44px;padding:6px 10px}
+#show{margin-top:8px}
+#translation{font-size:22px;margin-top:8px}
+.example{margin-top:8px;padding:10px}
+#phrase{font-size:19px}
+#mic{min-height:50px}
+#result{margin:4px 0;min-height:0}
+.rate{position:static;padding:4px 0}
 </style>
 </head>
 <body>
@@ -75,13 +95,13 @@ mark{background:var(--mark);color:#17203a;border-radius:4px;padding:0 3px;font-w
     <div id="word" lang="en"></div>
     <p><span id="stress"></span></p>
     <p id="tip" class="hint"></p>
-    <div class="play"><button data-say="word" data-rate="1">🔊 Слово</button><button data-say="word" data-rate="0.65" aria-label="Слово медленно">🐢</button></div>
+    <div class="play"><button data-say="word" data-rate="1">🔊 Обычно</button><button data-say="word" data-rate="0.65" >🔊 Медленно</button></div>
     <button id="show">Показать перевод</button>
     <b id="translation" class="tr" hidden></b>
     <div class="example">
       <p id="phrase" lang="en"></p>
       <p id="phraseRu" class="hint tr" hidden></p>
-      <div class="play"><button data-say="phrase_en" data-rate="1">🔊 Фраза</button><button data-say="phrase_en" data-rate="0.65" aria-label="Фраза медленно">🐢</button></div>
+      <div class="play"><button data-say="phrase_en" data-rate="1">🔊 Обычно</button><button data-say="phrase_en" data-rate="0.65" >🔊 Медленно</button></div>
     </div>
   </section>
   <button id="mic">🎤 Произнести вслух</button>
@@ -197,7 +217,7 @@ function next() {
     el.textContent = part; hint.append(el);
   });
   $("tip").textContent = tip;
-  $("voice").textContent = words === TEST_WORDS ? "" : current.id % 2 ? "Голос: Эмма" : "Голос: Джордж";
+  $("voice").textContent = words === TEST_WORDS ? "" : current.id % 2 ? "Голос: Соня" : "Голос: Райан";
   // Изучаемое слово выделено внутри фразы
   const phrase = $("phrase"); phrase.textContent = "";
   const safe = current.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -230,7 +250,7 @@ function silence() { player.pause(); window.speechSynthesis?.cancel(); }
 function say(field, speed) {
   silence();
   if (words === TEST_WORDS) return speak(current[field], speed);
-  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3`;
+  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=2`;
   player.playbackRate = speed;
   player.play().catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
 }
