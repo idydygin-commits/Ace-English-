@@ -81,6 +81,10 @@ select{padding:8px 12px}
 #mic{min-height:50px}
 #result{margin:4px 0;min-height:0}
 .rate{position:static;padding:4px 0}
+#stress,.ipa{font-family:system-ui,"Noto Sans",sans-serif}
+#speech{margin-top:8px;font-size:14px}
+#speech summary{cursor:pointer;color:var(--hint);padding:6px}
+.ipa{font-size:18px;margin:4px 0}
 </style>
 </head>
 <body>
@@ -101,6 +105,7 @@ select{padding:8px 12px}
     <div class="example">
       <p id="phrase" lang="en"></p>
       <p id="phraseRu" class="hint tr" hidden></p>
+      <details id="speech"><summary>Как это звучит в беглой речи</summary><p id="pipa" class="ipa"></p><p id="ptip"></p></details>
       <div class="play"><button data-say="phrase_en" data-rate="1">🔊 Обычно</button><button data-say="phrase_en" data-rate="0.65" >🔊 Медленно</button></div>
     </div>
   </section>
@@ -212,7 +217,7 @@ function next() {
   // Произношение крупно, совет из скобок отдельно; ударный слог подсвечен
   const [, sound, tip = ""] = current.stress_hint.match(/^([^(]*?)\s*(?:\((.*)\))?$/s) || [, current.stress_hint];
   const hint = $("stress"); hint.textContent = "";
-  sound.split(/([А-ЯЁA-Z]{2,})/).forEach((part,i) => {
+  sound.split(/(ˈ[^\sˌ\/]+|[А-ЯЁA-Z]{2,})/).forEach((part,i) => {
     const el = i % 2 ? document.createElement("mark") : document.createTextNode("");
     el.textContent = part; hint.append(el);
   });
@@ -225,6 +230,8 @@ function next() {
     const el = i % 2 ? document.createElement("em") : document.createTextNode("");
     el.textContent = part; phrase.append(el);
   });
+  $("speech").open = false; $("speech").hidden = !current.phrase_ipa;
+  $("pipa").textContent = current.phrase_ipa || ""; $("ptip").textContent = current.phrase_tip || "";
   $("translation").textContent = current.translation;
   $("phraseRu").textContent = current.phrase_ru;
   document.querySelectorAll(".tr").forEach(el => el.hidden = true); $("show").hidden = false;
