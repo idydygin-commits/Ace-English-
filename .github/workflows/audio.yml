@@ -16,7 +16,7 @@ jobs:
           python-version: '3.12'
       - run: |
           sudo apt-get update && sudo apt-get install -y espeak-ng
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install kokoro==0.9.4 soundfile
       - run: |
           cat > /tmp/tts.py <<'PY'
