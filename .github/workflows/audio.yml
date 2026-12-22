@@ -24,7 +24,7 @@ jobs:
           os.makedirs('audio', exist_ok=True)
           for row in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
               i = int(row['id'])
-              voice = 'en-GB-SoniaNeural'
+              voice = 'en-GB-LibbyNeural'
               word = SAY.get(row['word'], row['word'])
               for suffix, text in (('w', word + '.'), ('p', row['phrase_en'])):
                   for attempt in range(3):
