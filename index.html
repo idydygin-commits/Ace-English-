@@ -43,6 +43,24 @@ mark{background:var(--mark);color:#17203a;border-radius:4px;padding:0 3px;font-w
 #done{text-align:center}
 #done button{width:100%;margin-top:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#card{padding:14px 16px 16px;box-shadow:0 6px 24px #0000000f}
+#voice{display:block;text-align:right;font-size:13px}
+#word{margin:4px 0 10px}
+#stress{display:inline-block;background:var(--bg);border-radius:12px;padding:6px 14px;font-size:22px;font-weight:600}
+#tip{font-size:14px;margin:8px auto 0;max-width:30ch}
+.play{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.play button{background:var(--bg);border-radius:99px;min-width:56px}
+.play button:first-child{min-width:150px;background:var(--btn);color:var(--btnt)}
+#show{background:none;border:2px dashed var(--hint);margin-top:16px}
+#translation{display:block;font-size:28px;margin-top:16px}
+.example{background:var(--bg);border-radius:18px;padding:14px;margin-top:16px}
+.example #phrase{margin:0}
+.example #phraseRu{margin-top:4px}
+.example .play button:not(:first-child),.example .play button:first-child{background:var(--card);color:var(--text)}
+#phrase em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
+#mic{background:var(--card);color:var(--text);border:2px solid var(--btn)}
+#mic.rec{color:#fff;border-color:var(--bad)}
+.rate{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -53,18 +71,23 @@ mark{background:var(--mark);color:#17203a;border-radius:4px;padding:0 3px;font-w
 
 <main id="study" hidden>
   <section id="card">
+    <small id="voice"></small>
     <div id="word" lang="en"></div>
-    <p id="stress" class="hint"></p>
-    <div class="row"><button data-say="word" data-rate="1">🔊 Нормально</button><button data-say="word" data-rate="0.65">🐢 Медленно</button></div>
-    <p id="phrase" lang="en"></p>
-    <div class="row"><button data-say="phrase_en" data-rate="1">🔊 Нормально</button><button data-say="phrase_en" data-rate="0.65">🐢 Медленно</button></div>
+    <p><span id="stress"></span></p>
+    <p id="tip" class="hint"></p>
+    <div class="play"><button data-say="word" data-rate="1">🔊 Слово</button><button data-say="word" data-rate="0.65" aria-label="Слово медленно">🐢</button></div>
     <button id="show">Показать перевод</button>
-    <div id="tr" hidden><b id="translation"></b><span id="phraseRu" class="hint"></span></div>
+    <b id="translation" class="tr" hidden></b>
+    <div class="example">
+      <p id="phrase" lang="en"></p>
+      <p id="phraseRu" class="hint tr" hidden></p>
+      <div class="play"><button data-say="phrase_en" data-rate="1">🔊 Фраза</button><button data-say="phrase_en" data-rate="0.65" aria-label="Фраза медленно">🐢</button></div>
+    </div>
   </section>
   <button id="mic">🎤 Произнести вслух</button>
   <div id="result" aria-live="polite"></div>
   <button id="browser" hidden style="width:100%;margin-bottom:10px">Открыть в браузере</button>
-  <div class="row"><button id="hard">Сложно / Повторить</button><button id="know">Знаю уверенно</button></div>
+  <div class="row rate"><button id="hard">Сложно / Повторить</button><button id="know">Знаю уверенно</button></div>
 </main>
 
 <section id="done" hidden>
@@ -161,21 +184,30 @@ function stats() {
 function stopRec() { if (rec) { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); rec = null; } $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Произнести вслух"; }
 
 function next() {
-  stopRec(); window.speechSynthesis?.cancel(); stats();
+  stopRec(); silence(); stats();
   current = queue[0];
   $("study").hidden = !current; $("done").hidden = !!current;
   if (!current) return;
   $("word").textContent = current.word;
-  // Ударный слог (написан заглавными) подсвечиваем
+  // Произношение крупно, совет из скобок отдельно; ударный слог подсвечен
+  const [, sound, tip = ""] = current.stress_hint.match(/^([^(]*?)\s*(?:\((.*)\))?$/s) || [, current.stress_hint];
   const hint = $("stress"); hint.textContent = "";
-  current.stress_hint.split(/([А-ЯЁA-Z]{2,})/).forEach((part,i) => {
+  sound.split(/([А-ЯЁA-Z]{2,})/).forEach((part,i) => {
     const el = i % 2 ? document.createElement("mark") : document.createTextNode("");
     el.textContent = part; hint.append(el);
   });
-  $("phrase").textContent = current.phrase_en;
+  $("tip").textContent = tip;
+  $("voice").textContent = words === TEST_WORDS ? "" : current.id % 2 ? "Голос: Эмма" : "Голос: Джордж";
+  // Изучаемое слово выделено внутри фразы
+  const phrase = $("phrase"); phrase.textContent = "";
+  const safe = current.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  current.phrase_en.split(new RegExp(`\\b(${safe})\\b`, "i")).forEach((part,i) => {
+    const el = i % 2 ? document.createElement("em") : document.createTextNode("");
+    el.textContent = part; phrase.append(el);
+  });
   $("translation").textContent = current.translation;
   $("phraseRu").textContent = current.phrase_ru;
-  $("tr").hidden = true; $("show").hidden = false;
+  document.querySelectorAll(".tr").forEach(el => el.hidden = true); $("show").hidden = false;
   $("result").textContent = ""; $("browser").hidden = true;
   $("card").classList.remove("in"); void $("card").offsetWidth; $("card").classList.add("in");
 }
@@ -191,7 +223,19 @@ function rate(known) {
   next();
 }
 
-function say(text, speed) {
+const player = new Audio();
+function silence() { player.pause(); window.speechSynthesis?.cancel(); }
+
+// Сначала записанный голос из папки audio, если файла нет, то голос телефона
+function say(field, speed) {
+  silence();
+  if (words === TEST_WORDS) return speak(current[field], speed);
+  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3`;
+  player.playbackRate = speed;
+  player.play().catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
+}
+
+function speak(text, speed) {
   if (!window.speechSynthesis) return show("Здесь озвучка не поддерживается. Откройте приложение в Chrome или Safari.", "bad", true);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -214,7 +258,7 @@ function listen() {
   if (rec) { rec.stop(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return show("Здесь голосовой ввод не поддерживается. Попробуйте Chrome или Safari.", "bad", true);
-  window.speechSynthesis?.cancel();
+  silence();
   rec = new SR(); rec.lang = "en-GB"; rec.maxAlternatives = 3;
   let answered = false;
   rec.onresult = e => {
@@ -238,8 +282,8 @@ function listen() {
 }
 
 document.querySelectorAll("[data-say]").forEach(b =>
-  b.onclick = () => { stopRec(); say(current[b.dataset.say], +b.dataset.rate); });
-$("show").onclick = () => { $("tr").hidden = false; $("show").hidden = true; };
+  b.onclick = () => { stopRec(); say(b.dataset.say, +b.dataset.rate); });
+$("show").onclick = () => { document.querySelectorAll(".tr").forEach(el => el.hidden = false); $("show").hidden = true; };
 $("mic").onclick = listen;
 $("know").onclick = () => rate(true);
 $("hard").onclick = () => rate(false);
