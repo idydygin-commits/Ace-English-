@@ -14,24 +14,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          sudo apt-get update && sudo apt-get install -y espeak-ng
-          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install kokoro==0.9.4 soundfile
+      - run: pip install edge-tts==7.4.2
       - run: |
           cat > /tmp/tts.py <<'PY'
-          import csv, os
-          import numpy as np
-          import soundfile as sf
-          from kokoro import KPipeline
-          tts = KPipeline(lang_code='b')
+          import csv, os, time
+          import edge_tts
+          # Слова, которые без контекста читаются неверно: что произнести вместо них
+          SAY = {'live': 'to live'}
           os.makedirs('audio', exist_ok=True)
           for row in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
               i = int(row['id'])
-              voice = 'bf_emma' if i % 2 else 'bm_george'  # женский и мужской по очереди
-              for suffix, text in (('w', row['word'] + '.'), ('p', row['phrase_en'])):
-                  parts = [np.asarray(r.audio) for r in tts(text, voice=voice, speed=0.95)]
-                  sf.write(f'audio/{i}_{suffix}.mp3', np.concatenate(parts), 24000)
+              voice = 'en-GB-SoniaNeural' if i % 2 else 'en-GB-RyanNeural'
+              word = SAY.get(row['word'], row['word'])
+              for suffix, text in (('w', word + '.'), ('p', row['phrase_en'])):
+                  for attempt in range(3):
+                      try:
+                          edge_tts.Communicate(text, voice, rate='-5%').save_sync(f'audio/{i}_{suffix}.mp3')
+                          break
+                      except Exception:
+                          if attempt == 2:
+                              raise
+                          time.sleep(5)
           PY
           python /tmp/tts.py
       - run: |
