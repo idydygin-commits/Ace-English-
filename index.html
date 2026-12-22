@@ -3,121 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Говори по-английски</title>
+<title>Ace English</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:var(--tg-theme-secondary-bg-color,#eef1f7);--card:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#17203a);--hint:var(--tg-theme-hint-color,#707a92);--btn:var(--tg-theme-button-color,#3552e0);--btnt:var(--tg-theme-button-text-color,#fff);--ok:#1f9d61;--bad:#d9475a;--mark:#ffd84d}
+:root{--bg:var(--tg-theme-secondary-bg-color,#eef1f7);--card:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#17203a);--hint:var(--tg-theme-hint-color,#707a92);--btn:var(--tg-theme-button-color,#2f6fe4);--btnt:var(--tg-theme-button-text-color,#fff);--link:var(--tg-theme-link-color,#2f6fe4);--ok:#1f9d61;--bad:#d9475a}
 @media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-secondary-bg-color,#10131c);--card:var(--tg-theme-bg-color,#1b2030);--text:var(--tg-theme-text-color,#eef1fa);--hint:var(--tg-theme-hint-color,#939cb5)}}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.45 Onest,system-ui,sans-serif;max-width:480px;margin:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
-h1{font-size:18px;margin-bottom:10px}
-select,button{font:inherit;border:0;border-radius:14px;color:var(--text);background:var(--card)}
-select{width:100%;padding:12px}
-button{min-height:50px;padding:10px 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button:focus-visible,select:focus-visible{outline:3px solid var(--btn)}
-.bar{height:8px;background:var(--card);border-radius:8px;margin:10px 0 6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
-small,.hint{color:var(--hint)}
-#card{background:var(--card);border-radius:24px;padding:22px 16px;margin:12px 0;text-align:center}
-.in{animation:in .3s ease-out}
-@keyframes in{from{opacity:0;transform:translateX(40px)}}
-#word{font-size:clamp(40px,13vw,60px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-#stress{margin:6px 0 12px}
-mark{background:var(--mark);color:#17203a;border-radius:4px;padding:0 3px;font-weight:800}
-#phrase{font-size:21px;font-weight:600;margin:20px 0 10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row button,#show{background:var(--bg)}
-#show{width:100%;margin-top:14px}
-#tr{margin-top:14px}
-#tr b{display:block;font-size:24px}
 [hidden]{display:none!important}
-#mic{width:100%;min-height:62px;background:var(--btn);color:var(--btnt);font-size:18px}
-#mic.rec{background:var(--bad);animation:pulse 1s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #d9475a99}100%{box-shadow:0 0 0 16px #d9475a00}}
-#result{min-height:24px;text-align:center;margin:10px 0}
-.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad)}
+body{background:var(--bg);color:var(--text);font:16px/1.35 Onest,system-ui,sans-serif;max-width:480px;margin:auto;height:100vh;height:var(--h,100dvh);overflow:hidden;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+button,select{font:inherit;border:0;border-radius:14px;background:var(--card);color:var(--text)}
+button{min-height:44px;padding:6px 12px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+.screen{height:100%;display:flex;flex-direction:column;gap:8px}
+h1{font-size:20px}
+select{width:100%;padding:12px}
+.bar{height:8px;background:var(--card);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.hint,small{color:var(--hint)}
+.mode{display:block;width:100%;text-align:left;padding:18px;border-radius:20px;font-size:18px}
+.mode small{display:block;font-weight:400;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top button{min-height:36px;color:var(--link)}
+#card{flex:1;min-height:0;overflow:auto;background:var(--card);border-radius:20px;text-align:center}
+#fit{padding:10px 12px}
+.head{display:flex;justify-content:center;align-items:center;gap:10px}
+#word{font-size:38px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#sayWord{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--bg)}
+#stress,.ipa{font-family:system-ui,"Noto Sans",sans-serif}
+#stress{font-size:19px;font-weight:600}
+mark{background:#ffd84d;color:#17203a;border-radius:4px}
+#tip{font-size:13px}
+#show{width:100%;margin-top:8px;background:none;border:2px dashed var(--hint)}
+#translation{display:block;font-size:21px;margin-top:6px}
+.example{background:var(--bg);border-radius:16px;padding:8px;margin-top:8px}
+#phrase{font-size:19px;font-weight:600}
+#phraseRu{font-size:14px}
+em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.example .row{margin-top:8px}
+.example button{background:var(--card);color:var(--link)}
+#speech{border-top:1px solid #8884;margin-top:8px;padding-top:6px;font-size:13px}
+.ipa{font-size:17px}
+#mic,#pause{width:100%;min-height:50px;background:var(--btn);color:var(--btnt)}
+#mic.rec{background:var(--bad)}
+#result,#turn{text-align:center;font-size:14px}
+#turn{font-size:18px;font-weight:600;min-height:28px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
 #hard{border:2px solid var(--bad)}
 #know{background:var(--ok);color:#fff}
-#done{text-align:center}
-#done button{width:100%;margin-top:14px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#card{padding:14px 16px 16px;box-shadow:0 6px 24px #0000000f}
-#voice{display:block;text-align:right;font-size:13px}
-#word{margin:4px 0 10px}
-#stress{display:inline-block;background:var(--bg);border-radius:12px;padding:6px 14px;font-size:22px;font-weight:600}
-#tip{font-size:14px;margin:8px auto 0;max-width:30ch}
-.play{display:flex;justify-content:center;gap:8px;margin-top:14px}
-.play button{background:var(--bg);border-radius:99px;min-width:56px}
-.play button:first-child{min-width:150px;background:var(--btn);color:var(--btnt)}
-#show{background:none;border:2px dashed var(--hint);margin-top:16px}
-#translation{display:block;font-size:28px;margin-top:16px}
-.example{background:var(--bg);border-radius:18px;padding:14px;margin-top:16px}
-.example #phrase{margin:0}
-.example #phraseRu{margin-top:4px}
-.example .play button:not(:first-child),.example .play button:first-child{background:var(--card);color:var(--text)}
-#phrase em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
-#mic{background:var(--card);color:var(--text);border:2px solid var(--btn)}
-#mic.rec{color:#fff;border-color:var(--bad)}
-.rate{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
-.play{display:grid;grid-template-columns:1fr 1fr}
-.play button:first-child{min-width:0}
-/* компактная карточка */
-body{padding-top:8px}
-h1{font-size:15px;margin-bottom:6px}
-select{padding:8px 12px}
-.bar{margin:8px 0 2px;height:6px}
-#card{margin:8px 0;padding:8px 12px 12px}
-#word{font-size:clamp(34px,11vw,48px);margin:0 0 4px}
-#stress{font-size:19px;padding:3px 12px}
-#tip{font-size:13px;margin-top:4px;line-height:1.3;max-width:38ch}
-.play{margin-top:8px}
-.play button,#show{min-height:44px;padding:6px 10px}
-#show{margin-top:8px}
-#translation{font-size:22px;margin-top:8px}
-.example{margin-top:8px;padding:10px}
-#phrase{font-size:19px}
-#mic{min-height:50px}
-#result{margin:4px 0;min-height:0}
-.rate{position:static;padding:4px 0}
-#stress,.ipa{font-family:system-ui,"Noto Sans",sans-serif}
-#speech{margin-top:8px;font-size:14px}
-#speech summary{cursor:pointer;color:var(--hint);padding:6px}
-.ipa{font-size:18px;margin:4px 0}
 </style>
 </head>
 <body>
-<h1 id="hello">Привет!</h1>
-<select id="module" aria-label="Урок"></select>
-<div class="bar"><i id="fill"></i></div>
-<small id="stats">Загружаю слова…</small>
+<section id="menu" class="screen">
+  <h1 id="hello">Привет!</h1>
+  <div class="bar"><i id="fill"></i></div>
+  <small id="stats">Загружаю слова…</small>
+  <select id="module" aria-label="Урок"></select>
+  <button class="mode" id="mNew">📚 Учить новые слова<small id="nNew"></small></button>
+  <button class="mode" id="mReview">🔁 Повторить сегодня<small id="nReview"></small></button>
+  <button class="mode" id="mAudio">🎧 Аудио-тренажёр<small>Слушай и повторяй</small></button>
+</section>
 
-<main id="study" hidden>
-  <section id="card">
-    <small id="voice"></small>
-    <div id="word" lang="en"></div>
-    <p><span id="stress"></span></p>
+<section id="study" class="screen" hidden>
+  <div class="top"><button id="back">← Меню</button><small id="count"></small></div>
+  <div id="card"><div id="fit">
+    <div class="head"><div id="word" lang="en"></div><button id="sayWord" aria-label="Послушать слово">🔊</button></div>
+    <div id="stress"></div>
     <p id="tip" class="hint"></p>
-    <div class="play"><button data-say="word" data-rate="1">🔊 Обычно</button><button data-say="word" data-rate="0.65" >🔊 Медленно</button></div>
     <button id="show">Показать перевод</button>
-    <b id="translation" class="tr" hidden></b>
+    <b id="translation" class="tr"></b>
     <div class="example">
       <p id="phrase" lang="en"></p>
-      <p id="phraseRu" class="hint tr" hidden></p>
-      <details id="speech"><summary>Как это звучит в беглой речи</summary><p id="pipa" class="ipa"></p><p id="ptip"></p></details>
-      <div class="play"><button data-say="phrase_en" data-rate="1">🔊 Обычно</button><button data-say="phrase_en" data-rate="0.65" >🔊 Медленно</button></div>
+      <p id="phraseRu" class="hint tr"></p>
+      <div id="speech" class="tr"><small>В беглой речи</small><p id="pipa" class="ipa"></p><p id="ptip"></p></div>
+      <div class="row" id="phraseButtons"><button data-rate="1">🔊 Обычно</button><button data-rate="0.65">🔊 Медленно</button></div>
     </div>
-  </section>
-  <button id="mic">🎤 Произнести вслух</button>
+  </div></div>
   <div id="result" aria-live="polite"></div>
-  <button id="browser" hidden style="width:100%;margin-bottom:10px">Открыть в браузере</button>
-  <div class="row rate"><button id="hard">Сложно / Повторить</button><button id="know">Знаю уверенно</button></div>
-</main>
-
-<section id="done" hidden>
-  <p>🎉 На сегодня в этом уроке всё повторено.</p>
-  <button id="again">Пройти урок ещё раз</button>
+  <button id="browser" hidden>Открыть в браузере</button>
+  <div id="manual">
+    <button id="mic">🎤 Произнести вслух</button>
+    <div class="row" style="margin-top:8px"><button id="hard">Повторить</button><button id="know">Знаю уверенно</button></div>
+  </div>
+  <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
 </section>
 
 <script>
@@ -139,17 +108,30 @@ const tg = window.Telegram?.WebApp;
 const inTelegram = !!tg?.initData;
 const DAY = 864e5, KEY = "english-progress-v1";
 let words = [], queue = [], current, rec = null, progress = {}, note = "";
+let mode = "new", run = 0, paused = false, lock = null;
 try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 
 function theme() {
-  const root = document.documentElement.style;
   for (const [k,v] of Object.entries(tg.themeParams || {}))
-    root.setProperty("--tg-theme-" + k.replace(/_/g,"-"), v);
+    document.documentElement.style.setProperty("--tg-theme-" + k.replace(/_/g,"-"), v);
+}
+function resize() {
+  if (tg.viewportStableHeight) document.documentElement.style.setProperty("--h", tg.viewportStableHeight + "px");
+  fit();
 }
 if (inTelegram) {
-  tg.ready(); tg.expand(); theme(); tg.onEvent("themeChanged", theme);
+  tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); theme(); resize();
+  tg.onEvent("themeChanged", theme); tg.onEvent("viewportChanged", resize);
   const name = tg.initDataUnsafe?.user?.first_name;
   if (name) $("hello").textContent = `Привет, ${name}!`;
+}
+window.addEventListener("resize", () => fit());
+
+// Уменьшаем содержимое карточки, пока оно не поместится на экран
+function fit() {
+  if ($("study").hidden) return;
+  let z = 1; $("fit").style.zoom = z;
+  while (z > 0.7 && $("card").scrollHeight > $("card").clientHeight + 1) $("fit").style.zoom = z -= 0.04;
 }
 
 function parseCSV(text) {
@@ -181,101 +163,151 @@ async function load() {
     if (!words.length) throw 0;
   } catch {
     words = TEST_WORDS;
-    if (CSV_URL) note = " · таблица не загрузилась, это тестовые слова";
+    if (CSV_URL) note = " · это тестовые слова";
   }
   [...new Set(words.map(w => w.module))].forEach(m => $("module").add(new Option(m, m)));
-  start();
+  menu();
 }
 
 const lesson = () => words.filter(w => w.module === $("module").value);
+const fresh = () => lesson().filter(w => !progress[w.id]);
+// Сначала сложные, затем те, у кого подошёл срок
+const today = () => words.filter(w => progress[w.id] && (progress[w.id].hard || progress[w.id].due <= Date.now()))
+  .sort((a,b) => progress[b.id].hard - progress[a.id].hard);
 
-// Порядок: сложные, затем те, что пора повторить, затем новые
-function start(all) {
-  const rank = w => { const p = progress[w.id]; return !p ? 2 : p.hard ? 0 : 1; };
-  queue = lesson().filter(w => all || !progress[w.id] || progress[w.id].due <= Date.now())
-                  .sort((a,b) => rank(a) - rank(b));
+function menu() {
+  stopAll();
+  $("study").hidden = true; $("menu").hidden = false;
+  const learned = words.filter(w => progress[w.id]?.box > 0).length;
+  $("fill").style.width = (words.length ? learned / words.length * 100 : 0) + "%";
+  $("stats").textContent = `Выучено ${learned} из ${words.length} слов${note}`;
+  $("nNew").textContent = fresh().length ? `Новых в уроке: ${fresh().length}` : "Все пройдены. Пройти урок ещё раз";
+  $("nReview").textContent = today().length ? `Слов на сегодня: ${today().length}` : "На сегодня всё повторено";
+}
+
+function start(m) {
+  mode = m;
+  queue = m === "review" ? today() : m === "new" && fresh().length ? fresh() : lesson();
+  if (!queue.length) return;
+  paused = false;
+  $("menu").hidden = true; $("study").hidden = false;
+  $("manual").hidden = m === "audio"; $("auto").hidden = m !== "audio";
+  $("phraseButtons").hidden = m === "audio";
+  if (m === "audio") navigator.wakeLock?.request("screen").then(l => lock = l).catch(() => {});
   next();
 }
 
-function stats() {
-  const list = lesson();
-  const learned = list.filter(w => progress[w.id]?.box > 0).length;
-  const hard = list.filter(w => progress[w.id]?.hard).length;
-  const total = words.filter(w => progress[w.id]?.box > 0).length;
-  $("fill").style.width = (list.length ? learned / list.length * 100 : 0) + "%";
-  $("stats").textContent = `Урок: ${learned} из ${list.length} · повторить: ${hard} · всего выучено: ${total}${note}`;
+function reveal(open) {
+  document.querySelectorAll(".tr").forEach(el => el.hidden = !open);
+  if (!current.phrase_ipa) $("speech").hidden = true;
+  $("show").hidden = open;
+  $("tip").hidden = open; // освобождаем место под перевод и разбор
+  fit();
 }
 
-function stopRec() { if (rec) { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); rec = null; } $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Произнести вслух"; }
-
 function next() {
-  stopRec(); silence(); stats();
+  stopRec(); silence();
   current = queue[0];
-  $("study").hidden = !current; $("done").hidden = !!current;
-  if (!current) return;
+  if (!current) return menu();
+  $("count").textContent = `Осталось: ${queue.length}`;
   $("word").textContent = current.word;
-  // Произношение крупно, совет из скобок отдельно; ударный слог подсвечен
   const [, sound, tip = ""] = current.stress_hint.match(/^([^(]*?)\s*(?:\((.*)\))?$/s) || [, current.stress_hint];
-  const hint = $("stress"); hint.textContent = "";
+  $("stress").textContent = "";
   sound.split(/(ˈ[^\sˌ\/]+|[А-ЯЁA-Z]{2,})/).forEach((part,i) => {
     const el = i % 2 ? document.createElement("mark") : document.createTextNode("");
-    el.textContent = part; hint.append(el);
+    el.textContent = part; $("stress").append(el);
   });
   $("tip").textContent = tip;
-  $("voice").textContent = "";
-  // Изучаемое слово выделено внутри фразы
-  const phrase = $("phrase"); phrase.textContent = "";
+  $("phrase").textContent = "";
   const safe = current.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   current.phrase_en.split(new RegExp(`\\b(${safe})\\b`, "i")).forEach((part,i) => {
     const el = i % 2 ? document.createElement("em") : document.createTextNode("");
-    el.textContent = part; phrase.append(el);
+    el.textContent = part; $("phrase").append(el);
   });
-  $("speech").open = false; $("speech").hidden = !current.phrase_ipa;
-  $("pipa").textContent = current.phrase_ipa || ""; $("ptip").textContent = current.phrase_tip || "";
   $("translation").textContent = current.translation;
   $("phraseRu").textContent = current.phrase_ru;
-  document.querySelectorAll(".tr").forEach(el => el.hidden = true); $("show").hidden = false;
-  $("result").textContent = ""; $("browser").hidden = true;
-  $("card").classList.remove("in"); void $("card").offsetWidth; $("card").classList.add("in");
+  $("pipa").textContent = current.phrase_ipa || ""; $("ptip").textContent = current.phrase_tip || "";
+  show("");
+  reveal(mode === "audio");
+  if (mode === "audio" && !paused) train();
 }
 
 function rate(known) {
-  const old = progress[current.id];
-  const box = known ? Math.min((old?.box || 0) + 1, 5) : 0;
+  const box = known ? Math.min((progress[current.id]?.box || 0) + 1, 5) : 0;
   progress[current.id] = { box, hard: !known, due: known ? Date.now() + [1,3,7,14,30][box-1] * DAY : Date.now() };
   try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch {}
   queue.shift();
-  if (!known) queue.splice(3, 0, current); // вернётся через несколько карточек
+  if (!known) queue.splice(3, 0, current);
   tg?.HapticFeedback?.impactOccurred("light");
   next();
 }
 
 const player = new Audio();
+const src = field => `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=3`;
 function silence() { player.pause(); window.speechSynthesis?.cancel(); }
 
-// Сначала записанный голос из папки audio, если файла нет, то голос телефона
 function say(field, speed) {
   silence();
   if (words === TEST_WORDS) return speak(current[field], speed);
-  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=3`;
+  player.src = src(field);
   player.playbackRate = speed;
   player.play().catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
 }
 
 function speak(text, speed) {
-  if (!window.speechSynthesis) return show("Здесь озвучка не поддерживается. Откройте приложение в Chrome или Safari.", "bad", true);
-  speechSynthesis.cancel();
+  if (!window.speechSynthesis) return show("Не удалось включить озвучку. Проверьте интернет.", "bad", true);
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-GB"; u.rate = speed;
-  const voice = speechSynthesis.getVoices().find(v => v.lang.replace("_","-") === "en-GB");
-  if (voice) u.voice = voice;
-  else if (speechSynthesis.getVoices().length) show("На устройстве не найден британский голос, поэтому акцент может быть другим.", "bad");
   speechSynthesis.speak(u);
 }
 
 function show(message, cls, offerBrowser) {
   $("result").textContent = message; $("result").className = cls || "";
   $("browser").hidden = !(offerBrowser && inTelegram);
+  fit();
+}
+
+function stopRec() {
+  if (rec) { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); rec = null; }
+  $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Произнести вслух";
+}
+
+function stopAll() {
+  run++; stopRec(); silence(); $("turn").textContent = "";
+  lock?.release(); lock = null;
+}
+
+// Аудио-тренажёр: слово, фраза медленно, фраза обычно, пауза на повтор
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const playOnce = (field, speed) => new Promise((done, fail) => {
+  player.onended = done; player.onerror = fail;
+  player.src = src(field); player.playbackRate = speed;
+  player.play().catch(fail);
+});
+
+async function train() {
+  const id = ++run, alive = () => id === run;
+  $("pause").textContent = "⏸ Пауза"; $("turn").textContent = "Слушайте";
+  try {
+    for (const [field, speed] of [["word",1],["phrase_en",0.65],["phrase_en",1]]) {
+      await playOnce(field, speed); if (!alive()) return;
+      await wait(1000); if (!alive()) return;
+    }
+  } catch {
+    if (alive()) { pause(); $("turn").textContent = "Звук не запустился. Нажмите «Продолжить»."; }
+    return;
+  }
+  // Чем длиннее фраза, тем больше времени на повтор (не меньше 3 секунд)
+  for (let s = Math.max(3, Math.ceil((player.duration || 2) * 1.5)); s > 0; s--) {
+    $("turn").textContent = `Твоя очередь, повтори вслух: ${s}`;
+    await wait(1000); if (!alive()) return;
+  }
+  queue.shift(); next();
+}
+
+function pause() {
+  paused = true; run++; silence();
+  $("pause").textContent = "▶ Продолжить"; $("turn").textContent = "Пауза";
 }
 
 const clean = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g,"")
@@ -308,16 +340,20 @@ function listen() {
   } catch { stopRec(); show("Не удалось включить микрофон.", "bad", true); }
 }
 
-document.querySelectorAll("[data-say]").forEach(b =>
-  b.onclick = () => { stopRec(); say(b.dataset.say, +b.dataset.rate); });
-$("show").onclick = () => { document.querySelectorAll(".tr").forEach(el => el.hidden = false); $("show").hidden = true; };
+$("sayWord").onclick = () => { if (mode === "audio") pause(); stopRec(); say("word", 1); };
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { stopRec(); say("phrase_en", +b.dataset.rate); });
+$("show").onclick = () => reveal(true);
 $("mic").onclick = listen;
 $("know").onclick = () => rate(true);
 $("hard").onclick = () => rate(false);
-$("module").onchange = () => start();
-$("again").onclick = () => start(true);
+$("mNew").onclick = () => start("new");
+$("mReview").onclick = () => start("review");
+$("mAudio").onclick = () => start("audio");
+$("back").onclick = menu;
+$("module").onchange = menu;
+$("pause").onclick = () => { if (paused) { paused = false; train(); } else pause(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "audio" && !$("study").hidden) pause(); });
 $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
-window.speechSynthesis?.getVoices(); // заранее загружаем список голосов
 load();
 </script>
 </body>
