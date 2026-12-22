@@ -217,7 +217,7 @@ function next() {
     el.textContent = part; hint.append(el);
   });
   $("tip").textContent = tip;
-  $("voice").textContent = words === TEST_WORDS ? "" : current.id % 2 ? "Голос: Соня" : "Голос: Райан";
+  $("voice").textContent = "";
   // Изучаемое слово выделено внутри фразы
   const phrase = $("phrase"); phrase.textContent = "";
   const safe = current.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -250,7 +250,7 @@ function silence() { player.pause(); window.speechSynthesis?.cancel(); }
 function say(field, speed) {
   silence();
   if (words === TEST_WORDS) return speak(current[field], speed);
-  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=2`;
+  player.src = `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=3`;
   player.playbackRate = speed;
   player.play().catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
 }
