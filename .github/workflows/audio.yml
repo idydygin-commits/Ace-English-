@@ -1,0 +1,46 @@
+name: Озвучка
+on:
+  workflow_dispatch:
+  push:
+    paths: ['words.csv', '.github/workflows/audio.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update && sudo apt-get install -y espeak-ng
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install kokoro==0.9.4 soundfile
+      - run: |
+          cat > /tmp/tts.py <<'PY'
+          import csv, os
+          import numpy as np
+          import soundfile as sf
+          from kokoro import KPipeline
+          tts = KPipeline(lang_code='b')
+          os.makedirs('audio', exist_ok=True)
+          for row in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
+              i = int(row['id'])
+              voice = 'bf_emma' if i % 2 else 'bm_george'  # женский и мужской по очереди
+              for suffix, text in (('w', row['word'] + '.'), ('p', row['phrase_en'])):
+                  parts = [np.asarray(r.audio) for r in tts(text, voice=voice, speed=0.95)]
+                  sf.write(f'audio/{i}_{suffix}.mp3', np.concatenate(parts), 24000)
+          PY
+          python /tmp/tts.py
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Озвучка"
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
+        env:
+          GH_TOKEN: ${{ github.token }}
