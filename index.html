@@ -53,7 +53,7 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 #hard{border:2px solid var(--bad)}
 #know{background:var(--ok);color:#fff}
 #card{display:flex;flex-direction:column}
-#fit{margin:auto 0;width:100%;padding:14px 12px}
+#fit{margin:0;width:100%;padding:14px 12px}
 #word{font-size:50px}
 #sayWord{width:50px;height:50px}
 #stress{font-size:24px;margin-top:4px}
@@ -66,6 +66,12 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 #speech{font-size:16px;margin-top:12px;padding-top:10px}
 .ipa{font-size:21px;margin:4px 0}
 .now{outline:3px solid var(--btn);outline-offset:4px;border-radius:8px}
+#sheet{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:8px 12px 24px;max-width:480px;margin:auto;z-index:5}
+#sheet h2{font-size:16px;margin:14px 0 6px}
+#sheet p{font-size:14px}
+.sound{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:14px;margin-bottom:4px}
+.sound b{font:600 20px system-ui,"Noto Sans",sans-serif}
+.openIpa{color:var(--link)}
 </style>
 </head>
 <body>
@@ -77,10 +83,11 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
   <button class="mode" id="mNew">📚 Учить новые слова<small id="nNew"></small></button>
   <button class="mode" id="mReview">🔁 Повторить сегодня<small id="nReview"></small></button>
   <button class="mode" id="mAudio">🎧 Аудио-тренажёр<small>Слушай и повторяй</small></button>
+  <button class="openIpa">🔤 Шпаргалка по IPA</button>
 </section>
 
 <section id="study" class="screen" hidden>
-  <div class="top"><button id="back">← Меню</button><small id="count"></small></div>
+  <div class="top"><button id="back">← Меню</button><button class="openIpa">IPA ?</button><small id="count"></small></div>
   <div id="card"><div id="fit">
     <div class="head"><div id="word" lang="en"></div><button id="sayWord" aria-label="Послушать слово">🔊</button></div>
     <div id="stress"></div>
@@ -102,6 +109,12 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
   </div>
   <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
 </section>
+
+<div id="sheet" hidden>
+  <div class="top"><button id="closeIpa">← Назад</button></div>
+  <p class="hint">Значки британского произношения. Нажмите на строку с 🔊, чтобы услышать слово-пример целиком.</p>
+  <div id="sounds"></div>
+</div>
 
 <script>
 // Ссылка на CSV. По умолчанию это файл words.csv рядом с index.html.
@@ -384,6 +397,46 @@ $("module").onchange = menu;
 $("pause").onclick = () => { if (!current) menu(); else if (paused) { paused = false; train(); } else pause(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && current && mode === "audio" && !$("study").hidden) pause(); });
 $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
+// Шпаргалка: значок | пример | подсказка
+const SOUNDS = {
+"Значки": "ˈ|ˈ time|главное ударение, следующий слог сильный\nˌ|ˌunderˈstand|второстепенное ударение\nː|meet|долгий звук\n‿|name‿is|слова произносятся слитно\nʷ|too‿expensive|лёгкий [w] на стыке слов\nʔ|don’t|гортанная смычка: короткая задержка воздуха\nt̚|why not|[t] без взрыва\n/ /|/naɪs/|как слово звучит отдельно\n[ ]|[ˈnaɪs tə]|как звучит в живой речи",
+"Краткие гласные": "ɪ|live|между «и» и «ы»\ne|help|близко к «э»\næ|bad|рот шире, чем на «э»\nɒ|what|краткое открытое «о»\nʌ|come|краткое «а»\nʊ|good|краткое «у», губы расслаблены\nə|today|слабый нейтральный звук",
+"Долгие гласные": "iː|meet|долгое «и»\nɑː|car|глубокое долгое «а»\nɔː|small|долгое «о», губы округлены\nuː|excuse me|долгое «у»\nɜː|work|между «о» и «ё», без «р»",
+"Двойные гласные": "eɪ|name|от «э» к «й»\naɪ|time|от «а» к «й»\nɔɪ|boy|от «о» к «й»\nəʊ|go|от нейтрального к «у»\naʊ|now|от «а» к «у»\nɪə|here|от «и» к нейтральному\neə|where|долгое «э», «р» не звучит",
+"Согласные": "θ|think|язык между зубами, без голоса\nð|this|язык между зубами, с голосом\nʃ|sure|мягче русского «ш»\nʒ|usually|мягкое «ж»\ntʃ|cheap|«ч»\ndʒ|job|слитное «дж»\nŋ|think|«н» задней частью языка\nj|yes|«й»\nw|why|губы трубочкой, не «в»\nr|ready|язык не дрожит\nh|help|лёгкий выдох"
+};
+for (const [title, list] of Object.entries(SOUNDS)) {
+  const h = document.createElement("h2"); h.textContent = title; $("sounds").append(h);
+  for (const line of list.split("\n")) {
+    const [sign, example, help] = line.split("|");
+    const row = document.createElement("button"); row.className = "sound";
+    const b = document.createElement("b"); b.textContent = sign;
+    const text = document.createElement("span"); text.textContent = `${example}: ${help}`;
+    const icon = document.createElement("span");
+    row.append(b, text, icon);
+    if (title !== "Значки") { row.dataset.word = example; }
+    $("sounds").append(row);
+  }
+}
+// Запись есть только для слов из таблицы, остальные читает голос телефона
+$("sounds").onclick = e => {
+  const word = e.target.closest("[data-word]")?.dataset.word;
+  if (!word) return;
+  silence();
+  const found = words.find(w => w.word.toLowerCase() === word);
+  if (!found || words === TEST_WORDS) return speak(word, 1);
+  player.onended = player.onerror = null;
+  player.src = `audio/${found.id}_w.mp3?v=3`; player.playbackRate = 1;
+  player.play().catch(() => speak(word, 1));
+};
+document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
+  if (mode === "audio" && current && !$("study").hidden) pause();
+  stopRec(); silence(); $("sheet").hidden = false;
+  // 🔊 только там, где звук точно есть: запись из таблицы или голос телефона
+  for (const row of $("sounds").querySelectorAll("[data-word]"))
+    row.lastChild.textContent = window.speechSynthesis || words.some(w => w.word.toLowerCase() === row.dataset.word) ? "🔊" : "";
+});
+$("closeIpa").onclick = () => { silence(); $("sheet").hidden = true; };
 load();
 </script>
 </body>
