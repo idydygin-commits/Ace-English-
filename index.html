@@ -69,7 +69,7 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 #sheet{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:8px 12px 24px;max-width:480px;margin:auto;z-index:5}
 #sheet h2{font-size:16px;margin:14px 0 6px}
 #sheet p{font-size:14px}
-.sound{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:14px;margin-bottom:4px}
+.sound{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:14px;margin-bottom:4px}
 .sound b{font:600 20px system-ui,"Noto Sans",sans-serif}
 .openIpa{color:var(--link)}
 </style>
@@ -83,11 +83,11 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
   <button class="mode" id="mNew">📚 Учить новые слова<small id="nNew"></small></button>
   <button class="mode" id="mReview">🔁 Повторить сегодня<small id="nReview"></small></button>
   <button class="mode" id="mAudio">🎧 Аудио-тренажёр<small>Слушай и повторяй</small></button>
-  <button class="openIpa">🔤 Шпаргалка по IPA</button>
+  <button class="openIpa">🔤 Транскрипция: как читать значки (IPA)</button>
 </section>
 
 <section id="study" class="screen" hidden>
-  <div class="top"><button id="back">← Меню</button><button class="openIpa">IPA ?</button><small id="count"></small></div>
+  <div class="top"><button id="back">← Меню</button><button class="openIpa">Значки ?</button><small id="count"></small></div>
   <div id="card"><div id="fit">
     <div class="head"><div id="word" lang="en"></div><button id="sayWord" aria-label="Послушать слово">🔊</button></div>
     <div id="stress"></div>
@@ -112,7 +112,7 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 
 <div id="sheet" hidden>
   <div class="top"><button id="closeIpa">← Назад</button></div>
-  <p class="hint">Значки британского произношения. Нажмите на строку с 🔊, чтобы услышать слово-пример целиком.</p>
+  <p class="hint">Транскрипция показывает, как произносится слово. Альвеолы — это бугорки сразу за верхними зубами. Русские сравнения приблизительны. Нажмите на строку с 🔊, чтобы услышать слово-пример.</p>
   <div id="sounds"></div>
 </div>
 
@@ -399,11 +399,11 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && cur
 $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
 // Шпаргалка: значок | пример | подсказка
 const SOUNDS = {
-"Значки": "ˈ|ˈ time|главное ударение, следующий слог сильный\nˌ|ˌunderˈstand|второстепенное ударение\nː|meet|долгий звук\n‿|name‿is|слова произносятся слитно\nʷ|too‿expensive|лёгкий [w] на стыке слов\nʔ|don’t|гортанная смычка: короткая задержка воздуха\nt̚|why not|[t] без взрыва\n/ /|/naɪs/|как слово звучит отдельно\n[ ]|[ˈnaɪs tə]|как звучит в живой речи",
-"Краткие гласные": "ɪ|live|между «и» и «ы»\ne|help|близко к «э»\næ|bad|рот шире, чем на «э»\nɒ|what|краткое открытое «о»\nʌ|come|краткое «а»\nʊ|good|краткое «у», губы расслаблены\nə|today|слабый нейтральный звук",
-"Долгие гласные": "iː|meet|долгое «и»\nɑː|car|глубокое долгое «а»\nɔː|small|долгое «о», губы округлены\nuː|excuse me|долгое «у»\nɜː|work|между «о» и «ё», без «р»",
-"Двойные гласные": "eɪ|name|от «э» к «й»\naɪ|time|от «а» к «й»\nɔɪ|boy|от «о» к «й»\nəʊ|go|от нейтрального к «у»\naʊ|now|от «а» к «у»\nɪə|here|от «и» к нейтральному\neə|where|долгое «э», «р» не звучит",
-"Согласные": "θ|think|язык между зубами, без голоса\nð|this|язык между зубами, с голосом\nʃ|sure|мягче русского «ш»\nʒ|usually|мягкое «ж»\ntʃ|cheap|«ч»\ndʒ|job|слитное «дж»\nŋ|think|«н» задней частью языка\nj|yes|«й»\nw|why|губы трубочкой, не «в»\nr|ready|язык не дрожит\nh|help|лёгкий выдох"
+"Значки": "ˈta|time /ˈtaɪm/|чёрточка сверху: следующий слог ударный\nˌta|understand /ˌʌndəˈstænd/|чёрточка снизу: ударение послабее\naː|meet|двоеточие: гласный тянется дольше\n‿|name‿is|слова произносятся слитно\nʷ|too ʷexpensive|лёгкий [w] соединяет два гласных\nʔ|гортанная смычка|связки на миг смыкаются, как в «не-а»; часто вместо [t]\nt̚|why not|язык занял позицию [t], но воздух не выпускает\n/ /|/naɪs/|словарное произношение\n[ ]|[ˈnaɪs tə]|подробнее: как звучит в живой речи",
+"Краткие гласные": "ɪ|live|между «и» и «ы», язык расслаблен\ni|happy|краткое «и» в безударном конце\ne|help|похоже на «э», рот приоткрыт\næ|bad|между «э» и «а»: челюсть вниз, язык впереди\nɒ|what|краткое «о», рот открыт, губы чуть округлены\nʌ|come|краткое «а», язык в центре\nʊ|good|краткое расслабленное «у», губы почти не вытянуты\nə|today|самый слабый гласный, только без ударения",
+"Долгие гласные": "iː|meet|долгое «и», губы в лёгкой улыбке\nɑː|car|глубокое «а», язык низко и сзади\nɔː|small|долгое «о», губы округлены, рот уже, чем на [ɒ]\nuː|excuse me|долгое «у», язык ближе к середине, чем в русском\nɜː|work|среднее между «э» и «о», губы не округлять",
+"Двойные гласные": "eɪ|name|от «э» к [ɪ]; первая часть сильнее\naɪ|time|от «а» к [ɪ]\nɔɪ|boy|от «о» к [ɪ]\nəʊ|go|от нейтрального [ə] к [ʊ], не русское «оу»\naʊ|now|от «а» к [ʊ]\nɪə|here|от [ɪ] к [ə], часто почти долгое [ɪː]\neə|where|долгое открытое «э», конец чуть к [ə]",
+"Согласные": "p k|cheap|в начале ударного слога с придыханием (pen, car)\nt d|today|кончик языка на альвеолах (бугорки за верхними зубами), не на зубах\nn|now|тоже на альвеолах\ns z|sorry|язык у альвеол, не касается зубов\nl|help|кончик на альвеолах; в конце и перед согласным звук «темнее»\nθ|think|кончик языка к верхним зубам или чуть между ними; без голоса\nð|this|то же положение, но с голосом\nʃ|sure|язык чуть дальше альвеол, губы слегка вперёд; между «ш» и «щ»\nʒ|usually|как [ʃ], но с голосом\ntʃ|cheap|смычка [t] переходит в [ʃ]; не такое мягкое, как русское «ч»\ndʒ|job|то же с голосом: один звук, не «д» + «ж»\nŋ|think|задняя часть языка к мягкому нёбу, воздух через нос\nj|yes|как «й»\nw|why|губы трубочкой и сразу раскрыть; зубы губу не трогают\nv|never|верхние зубы на нижней губе\nr|ready|кончик поднят за альвеолы и не касается их, не дрожит\nh|help|просто выдох, без хрипа русского «х»\nb d g|good|в конце слова не превращаются в «п т к»"
 };
 for (const [title, list] of Object.entries(SOUNDS)) {
   const h = document.createElement("h2"); h.textContent = title; $("sounds").append(h);
