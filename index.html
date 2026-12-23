@@ -52,6 +52,20 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 #hard{border:2px solid var(--bad)}
 #know{background:var(--ok);color:#fff}
+#card{display:flex;flex-direction:column}
+#fit{margin:auto 0;width:100%;padding:14px 12px}
+#word{font-size:50px}
+#sayWord{width:50px;height:50px}
+#stress{font-size:24px;margin-top:4px}
+#tip{font-size:15px;margin-top:6px}
+#show{margin-top:16px;min-height:52px}
+#translation{font-size:25px;margin-top:12px}
+.example{margin-top:16px;padding:14px 10px}
+#phrase{font-size:25px}
+#phraseRu{font-size:17px;margin-top:4px}
+#speech{font-size:16px;margin-top:12px;padding-top:10px}
+.ipa{font-size:21px;margin:4px 0}
+.now{outline:3px solid var(--btn);outline-offset:4px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -131,7 +145,7 @@ window.addEventListener("resize", () => fit());
 function fit() {
   if ($("study").hidden) return;
   let z = 1; $("fit").style.zoom = z;
-  while (z > 0.7 && $("card").scrollHeight > $("card").clientHeight + 1) $("fit").style.zoom = z -= 0.04;
+  while (z > 0.62 && $("card").scrollHeight > $("card").clientHeight + 1) $("fit").style.zoom = z -= 0.04;
 }
 
 function parseCSV(text) {
@@ -166,6 +180,8 @@ async function load() {
     if (CSV_URL) note = " · это тестовые слова";
   }
   [...new Set(words.map(w => w.module))].forEach(m => $("module").add(new Option(m, m)));
+  const unfinished = words.find(w => !progress[w.id]);
+  if (unfinished) $("module").value = unfinished.module;
   menu();
 }
 
@@ -181,6 +197,10 @@ function menu() {
   const learned = words.filter(w => progress[w.id]?.box > 0).length;
   $("fill").style.width = (words.length ? learned / words.length * 100 : 0) + "%";
   $("stats").textContent = `Выучено ${learned} из ${words.length} слов${note}`;
+  for (const o of $("module").options) {
+    const list = words.filter(w => w.module === o.value), seen = list.filter(w => progress[w.id]).length;
+    o.text = `${o.value} · ${seen === list.length ? "✓ пройден" : seen + "/" + list.length}`;
+  }
   $("nNew").textContent = fresh().length ? `Новых в уроке: ${fresh().length}` : "Все пройдены. Пройти урок ещё раз";
   $("nReview").textContent = today().length ? `Слов на сегодня: ${today().length}` : "На сегодня всё повторено";
 }
@@ -208,7 +228,10 @@ function reveal(open) {
 function next() {
   stopRec(); silence();
   current = queue[0];
-  if (!current) return menu();
+  if (!current) {
+    if (mode !== "audio") return menu();
+    stopAll(); $("turn").textContent = "🎉 Урок прослушан"; $("pause").textContent = "В меню"; return;
+  }
   $("count").textContent = `Осталось: ${queue.length}`;
   $("word").textContent = current.word;
   const [, sound, tip = ""] = current.stress_hint.match(/^([^(]*?)\s*(?:\((.*)\))?$/s) || [, current.stress_hint];
@@ -272,8 +295,12 @@ function stopRec() {
   $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Произнести вслух";
 }
 
+function mark(id) {
+  for (const x of ["word","phrase"]) $(x).classList.toggle("now", x === id);
+}
+
 function stopAll() {
-  run++; stopRec(); silence(); $("turn").textContent = "";
+  mark(); run++; stopRec(); silence(); $("turn").textContent = "";
   lock?.release(); lock = null;
 }
 
@@ -290,6 +317,8 @@ async function train() {
   $("pause").textContent = "⏸ Пауза"; $("turn").textContent = "Слушайте";
   try {
     for (const [field, speed] of [["word",1],["phrase_en",0.65],["phrase_en",1]]) {
+      mark(field === "word" ? "word" : "phrase");
+      $("turn").textContent = field === "word" ? "Слово" : speed < 1 ? "Фраза, медленно" : "Фраза, обычно";
       await playOnce(field, speed); if (!alive()) return;
       await wait(1000); if (!alive()) return;
     }
@@ -297,6 +326,7 @@ async function train() {
     if (alive()) { pause(); $("turn").textContent = "Звук не запустился. Нажмите «Продолжить»."; }
     return;
   }
+  mark();
   // Чем длиннее фраза, тем больше времени на повтор (не меньше 3 секунд)
   for (let s = Math.max(3, Math.ceil((player.duration || 2) * 1.5)); s > 0; s--) {
     $("turn").textContent = `Твоя очередь, повтори вслух: ${s}`;
@@ -306,7 +336,7 @@ async function train() {
 }
 
 function pause() {
-  paused = true; run++; silence();
+  paused = true; mark(); run++; silence();
   $("pause").textContent = "▶ Продолжить"; $("turn").textContent = "Пауза";
 }
 
@@ -351,8 +381,8 @@ $("mReview").onclick = () => start("review");
 $("mAudio").onclick = () => start("audio");
 $("back").onclick = menu;
 $("module").onchange = menu;
-$("pause").onclick = () => { if (paused) { paused = false; train(); } else pause(); };
-document.addEventListener("visibilitychange", () => { if (document.hidden && mode === "audio" && !$("study").hidden) pause(); });
+$("pause").onclick = () => { if (!current) menu(); else if (paused) { paused = false; train(); } else pause(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && current && mode === "audio" && !$("study").hidden) pause(); });
 $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
 load();
 </script>
