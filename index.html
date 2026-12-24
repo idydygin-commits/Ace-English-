@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ace English</title>
+<title>The Diggins Standard</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:var(--tg-theme-secondary-bg-color,#eef1f7);--card:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#17203a);--hint:var(--tg-theme-hint-color,#707a92);--btn:var(--tg-theme-button-color,#2f6fe4);--btnt:var(--tg-theme-button-text-color,#fff);--link:var(--tg-theme-link-color,#2f6fe4);--ok:#1f9d61;--bad:#d9475a}
 @media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-secondary-bg-color,#10131c);--card:var(--tg-theme-bg-color,#1b2030);--text:var(--tg-theme-text-color,#eef1fa);--hint:var(--tg-theme-hint-color,#939cb5)}}
@@ -76,18 +76,48 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 .sound strong{font-size:17px;font-weight:800}
 .sound .ex{font:17px system-ui,"Noto Sans",sans-serif;white-space:nowrap}
 .sound .about{display:block;margin-top:2px}
+/* The Diggins Standard: зелёный и золото */
+:root{--bg:#f4eedf;--card:#fffdf7;--text:#1b2b22;--hint:#626c5c;--btn:#0f4d34;--btnt:#f8e9c4;--link:#0f4d34;--soft:#f4eedf;--gold:#c9a14a;--ok:#1f7a4d;--bad:#a8443a}
+:root[data-theme=dark]{--bg:#0a1f17;--card:#12301f;--text:#f3ecd9;--hint:#a9b5a4;--btn:#c9a14a;--btnt:#10241a;--link:#dcbc6c;--soft:#0a2419}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1f17;--card:#12301f;--text:#f3ecd9;--hint:#a9b5a4;--btn:#c9a14a;--btnt:#10241a;--link:#dcbc6c;--soft:#0a2419}}
+.brand{display:flex;align-items:center;gap:12px;background:#0f3d2a;border:1px solid var(--gold);border-radius:20px;padding:10px 14px;color:#f8e9c4}
+.brand img{width:58px;height:58px;border-radius:50%}
+.brand b{display:block;font:700 23px/1.1 "Cormorant Garamond",Georgia,serif;color:#e6c675}
+.brand small{color:#e9dfc2;font-size:13px}
+#menu{overflow:auto}
+h1{font:700 24px "Cormorant Garamond",Georgia,serif}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#streak{font-weight:600;color:var(--link)}
+.bar i{background:var(--gold)}
+#stages{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#stages div{background:var(--card);border-radius:12px;text-align:center;padding:4px 0;font-size:11px;color:var(--hint)}
+#stages b{display:block;font:700 22px "Cormorant Garamond",Georgia,serif;color:var(--text)}
+.mode{padding:11px 16px;border-left:4px solid var(--gold);border-radius:14px}
+#mNew{background:var(--btn);color:var(--btnt)}
+#mNew small{color:inherit;opacity:.85}
+#card{border:1px solid #c9a14a66}
+#word{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:56px}
+#translation,#phrase{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
+#phrase{font-size:28px}
+#translation{font-size:29px}
+mark{background:#ecd391}
+em{background:linear-gradient(transparent 62%,#c9a14a80 0)}
+#sayWord{border:1px solid var(--gold)}
+#show{border:1px solid var(--gold);color:var(--link)}
 </style>
 </head>
 <body>
 <section id="menu" class="screen">
-  <h1 id="hello">Привет!</h1>
+  <header class="brand"><img src="data:image/jpeg;base64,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" alt=""><div><b>The Diggins Standard</b><small>Говорим без «Калашников-стайла»</small></div></header>
+  <div class="line"><h1 id="hello">Привет!</h1><span id="streak"></span></div>
   <div class="bar"><i id="fill"></i></div>
   <small id="stats">Загружаю слова…</small>
+  <div id="stages"></div>
   <select id="module" aria-label="Урок"></select>
-  <button class="mode" id="mNew">📚 Учить новые слова<small id="nNew"></small></button>
-  <button class="mode" id="mReview">🔁 Повторить сегодня<small id="nReview"></small></button>
-  <button class="mode" id="mAudio">🎧 Аудио-тренажёр<small>Слушай и повторяй</small></button>
-  <button class="openIpa">🔤 Транскрипция: как читать значки (IPA)</button>
+  <button class="mode" id="mNew">Новые слова<small id="nNew"></small></button>
+  <button class="mode" id="mReview">Повторить сегодня<small id="nReview"></small></button>
+  <button class="mode" id="mAudio">Аудио-тренажёр<small>Слушай и повторяй</small></button>
+  <button class="openIpa">Как читать транскрипцию (IPA)</button>
 </section>
 
 <section id="study" class="screen" hidden>
@@ -142,17 +172,18 @@ let words = [], queue = [], current, rec = null, progress = {}, note = "";
 let mode = "new", run = 0, paused = false, lock = null;
 try { progress = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 
-function theme() {
-  for (const [k,v] of Object.entries(tg.themeParams || {}))
-    document.documentElement.style.setProperty("--tg-theme-" + k.replace(/_/g,"-"), v);
-}
+const applyScheme = () => {
+  document.documentElement.dataset.theme = tg.colorScheme;
+  tg.setHeaderColor?.("#0f3d2a");
+  tg.setBackgroundColor?.(tg.colorScheme === "dark" ? "#0a1f17" : "#f4eedf");
+};
 function resize() {
   if (tg.viewportStableHeight) document.documentElement.style.setProperty("--h", tg.viewportStableHeight + "px");
   fit();
 }
 if (inTelegram) {
-  tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); theme(); resize();
-  tg.onEvent("themeChanged", theme); tg.onEvent("viewportChanged", resize);
+  tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); applyScheme(); resize();
+  tg.onEvent("themeChanged", applyScheme); tg.onEvent("viewportChanged", resize);
   const name = tg.initDataUnsafe?.user?.first_name;
   if (name) $("hello").textContent = `Привет, ${name}!`;
 }
@@ -208,6 +239,18 @@ const fresh = () => lesson().filter(w => !progress[w.id]);
 const today = () => words.filter(w => progress[w.id] && (progress[w.id].hard || progress[w.id].due <= Date.now()))
   .sort((a,b) => progress[b.id].hard - progress[a.id].hard);
 
+const DAILY = 5, DAYKEY = "diggins-day";
+let day = {};
+try { day = JSON.parse(localStorage.getItem(DAYKEY)) || {}; } catch {}
+const dateOf = (back = 0) => new Date(Date.now() - back * DAY).toLocaleDateString("sv");
+const newToday = () => day.last === dateOf() ? day.count || 0 : 0;
+const streak = () => day.last === dateOf() || day.last === dateOf(1) ? day.streak || 0 : 0;
+function countDay(isNew) {
+  if (day.last !== dateOf()) day = { last: dateOf(), streak: streak() + 1, count: 0 };
+  if (isNew) day.count++;
+  try { localStorage.setItem(DAYKEY, JSON.stringify(day)); } catch {}
+}
+
 function menu() {
   stopAll();
   $("study").hidden = true; $("menu").hidden = false;
@@ -218,13 +261,21 @@ function menu() {
     const list = words.filter(w => w.module === o.value), seen = list.filter(w => progress[w.id]).length;
     o.text = `${o.value} · ${seen === list.length ? "✓ пройден" : seen + "/" + list.length}`;
   }
-  $("nNew").textContent = fresh().length ? `Новых в уроке: ${fresh().length}` : "Все пройдены. Пройти урок ещё раз";
+  const n = newToday(), left = fresh().length;
+  $("nNew").textContent = !left ? "Урок пройден. Повторить его целиком" : n < DAILY ? `Сегодня ${n} из ${DAILY} · в уроке ещё ${left}` : `Норма выполнена. Хотите ещё ${Math.min(DAILY, left)}?`;
+  $("streak").textContent = streak() ? `Серия: ${streak()} дн.` : "Начните серию";
+  $("stages").textContent = "";
+  for (const [name, min, max] of [["Учу",0,0],["Закрепляю",1,2],["Уверенно",3,4],["Освоено",5,5]]) {
+    const tile = document.createElement("div"), num = document.createElement("b");
+    num.textContent = words.filter(w => progress[w.id] && progress[w.id].box >= min && progress[w.id].box <= max).length;
+    tile.append(num, name); $("stages").append(tile);
+  }
   $("nReview").textContent = today().length ? `Слов на сегодня: ${today().length}` : "На сегодня всё повторено";
 }
 
 function start(m) {
   mode = m;
-  queue = m === "review" ? today() : m === "new" && fresh().length ? fresh() : lesson();
+  queue = m === "review" ? today() : m === "new" && fresh().length ? fresh().slice(0, DAILY - newToday() > 0 ? DAILY - newToday() : DAILY) : lesson();
   if (!queue.length) return;
   paused = false;
   $("menu").hidden = true; $("study").hidden = false;
@@ -273,8 +324,11 @@ function next() {
 }
 
 function rate(known) {
-  const box = known ? Math.min((progress[current.id]?.box || 0) + 1, 5) : 0;
-  progress[current.id] = { box, hard: !known, due: known ? Date.now() + [1,3,7,14,30][box-1] * DAY : Date.now() };
+  const old = progress[current.id];
+  const early = known && old && !old.hard && old.due > Date.now(); // повтор раньше срока
+  const box = known ? Math.min((old?.box || 0) + 1, 5) : 0;
+  if (!early) progress[current.id] = { box, hard: !known, due: known ? Date.now() + [1,3,7,14,30][box-1] * DAY : Date.now() };
+  countDay(!old);
   try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch {}
   queue.shift();
   if (!known) queue.splice(3, 0, current);
@@ -489,6 +543,7 @@ document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
   for (const row of $("sounds").querySelectorAll("[data-word]")) row.lastChild.textContent = "🔊";
 });
 $("closeIpa").onclick = () => { silence(); $("sheet").hidden = true; };
+document.fonts?.ready.then(() => fit());
 load();
 </script>
 </body>
