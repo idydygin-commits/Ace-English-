@@ -72,6 +72,7 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 .sound{display:grid;grid-template-columns:58px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;font-weight:400;font-size:14px;margin-bottom:4px}
 .sound b{font:600 20px system-ui,"Noto Sans",sans-serif}
 .openIpa{color:var(--link)}
+#sheet #intro{margin-top:8px;padding:12px 14px;background:var(--card);border-left:5px solid var(--btn);border-radius:12px;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -112,7 +113,7 @@ em{font-style:normal;background:linear-gradient(transparent 62%,#ffd84d99 0)}
 
 <div id="sheet" hidden>
   <div class="top"><button id="closeIpa">← Назад</button></div>
-  <p class="hint">Транскрипция показывает, как произносится слово. Альвеолы — это бугорки сразу за верхними зубами. Русские сравнения приблизительны. Нажмите на строку с 🔊, чтобы услышать слово-пример.</p>
+  <p id="intro">Транскрипция показывает, как произносится слово. Русские сравнения приблизительны. Нажмите на строку с 🔊, чтобы услышать слово-пример.</p>
   <div id="sounds"></div>
 </div>
 
@@ -399,11 +400,11 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && cur
 $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
 // Шпаргалка: значок | пример | подсказка
 const SOUNDS = {
-"Значки": "ˈta|time /ˈtaɪm/|чёрточка сверху: следующий слог ударный\nˌta|understand /ˌʌndəˈstænd/|чёрточка снизу: ударение послабее\naː|meet|двоеточие: гласный тянется дольше\n‿|name‿is|слова произносятся слитно\nʷ|too ʷexpensive|лёгкий [w] соединяет два гласных\nʔ|гортанная смычка|связки на миг смыкаются, как в «не-а»; часто вместо [t]\nt̚|why not|язык занял позицию [t], но воздух не выпускает\n/ /|/naɪs/|словарное произношение\n[ ]|[ˈnaɪs tə]|подробнее: как звучит в живой речи",
-"Краткие гласные": "ɪ|live|между «и» и «ы», язык расслаблен\ni|happy|краткое «и» в безударном конце\ne|help|похоже на «э», рот приоткрыт\næ|bad|между «э» и «а»: челюсть вниз, язык впереди\nɒ|what|краткое «о», рот открыт, губы чуть округлены\nʌ|come|краткое «а», язык в центре\nʊ|good|краткое расслабленное «у», губы почти не вытянуты\nə|today|самый слабый гласный, только без ударения",
+"Значки": "ˈta|time /ˈtaɪm/|чёрточка сверху: следующий слог ударный\nˌta|understand /ˌʌndəˈstænd/|чёрточка снизу: ударение послабее\niː|meet /miːt/|двоеточие: гласный тянется дольше\n‿|name‿is|слова произносятся слитно\nʷ|too ʷexpensive|лёгкий [w] соединяет два гласных\nʔ|look at this|гортанная смычка: связки на миг смыкаются, как в «не-а»; часто вместо [t]\nt̚|why not|язык занял позицию [t], но воздух не выпускает\n/ /|/naɪs/|словарное произношение\n[ ]|[ˈnaɪs tə]|подробнее: как звучит в живой речи",
+"Краткие гласные": "ɪ i|live, happy|между «и» и «ы», язык расслаблен; в безударном конце (happy) пишут i, звук чуть ближе к «и»\ne|help|похоже на «э», рот приоткрыт\næ|bad|между «э» и «а»: челюсть вниз, язык впереди\nɒ|what|краткое «о», рот открыт, губы чуть округлены\nʌ|come|краткое «а», язык в центре\nʊ|good|краткое расслабленное «у», губы почти не вытянуты\nə|today|самый слабый гласный, только без ударения",
 "Долгие гласные": "iː|meet|долгое «и», губы в лёгкой улыбке\nɑː|car|глубокое «а», язык низко и сзади\nɔː|small|долгое «о», губы округлены, рот уже, чем на [ɒ]\nuː|excuse me|долгое «у», язык ближе к середине, чем в русском\nɜː|work|среднее между «э» и «о», губы не округлять",
 "Двойные гласные": "eɪ|name|от «э» к [ɪ]; первая часть сильнее\naɪ|time|от «а» к [ɪ]\nɔɪ|boy|от «о» к [ɪ]\nəʊ|go|от нейтрального [ə] к [ʊ], не русское «оу»\naʊ|now|от «а» к [ʊ]\nɪə|here|от [ɪ] к [ə], часто почти долгое [ɪː]\neə|where|долгое открытое «э», конец чуть к [ə]",
-"Согласные": "p k|cheap|в начале ударного слога с придыханием (pen, car)\nt d|today|кончик языка на альвеолах (бугорки за верхними зубами), не на зубах\nn|now|тоже на альвеолах\ns z|sorry|язык у альвеол, не касается зубов\nl|help|кончик на альвеолах; в конце и перед согласным звук «темнее»\nθ|think|кончик языка к верхним зубам или чуть между ними; без голоса\nð|this|то же положение, но с голосом\nʃ|sure|язык чуть дальше альвеол, губы слегка вперёд; между «ш» и «щ»\nʒ|usually|как [ʃ], но с голосом\ntʃ|cheap|смычка [t] переходит в [ʃ]; не такое мягкое, как русское «ч»\ndʒ|job|то же с голосом: один звук, не «д» + «ж»\nŋ|think|задняя часть языка к мягкому нёбу, воздух через нос\nj|yes|как «й»\nw|why|губы трубочкой и сразу раскрыть; зубы губу не трогают\nv|never|верхние зубы на нижней губе\nr|ready|кончик поднят за альвеолы и не касается их, не дрожит\nh|help|просто выдох, без хрипа русского «х»\nb d g|good|в конце слова не превращаются в «п т к»"
+"Согласные": "p t k|time|в начале ударного слога с придыханием: после звука слышен лёгкий выдох\nt d|today|кончик языка на альвеолах (бугорки за верхними зубами), не на зубах\nn|now|кончик языка на альвеолах, воздух идёт через нос\ns z|sorry, please|язык у альвеол и не касается их; [s] без голоса, [z] с голосом\nl|help|кончик на альвеолах; в конце и перед согласным звук «темнее»\nθ|think|кончик языка к верхним зубам или чуть между ними; без голоса\nð|this|то же положение, но с голосом\nʃ|sure|язык сразу за альвеолами, губы слегка вперёд; между «ш» и «щ»\nʒ|usually|как [ʃ], но с голосом\ntʃ|cheap|смычка за альвеолами переходит в [ʃ]; не такое мягкое, как русское «ч»\ndʒ|job|то же с голосом: один звук, не «д» + «ж»\nŋ|think|задняя часть языка к мягкому нёбу, воздух через нос\nj|yes|как «й»\nw|why|губы трубочкой и сразу раскрыть; зубы губу не трогают\nv|never|верхние зубы на нижней губе\nr|ready|кончик поднят к участку за альвеолами, не касается его, не дрожит\nh|help|просто выдох, без хрипа русского «х»\nb d g|good|в конце слова не превращаются в «п т к»"
 };
 for (const [title, list] of Object.entries(SOUNDS)) {
   const h = document.createElement("h2"); h.textContent = title; $("sounds").append(h);
@@ -414,7 +415,7 @@ for (const [title, list] of Object.entries(SOUNDS)) {
     const text = document.createElement("span"); text.textContent = `${example}: ${help}`;
     const icon = document.createElement("span");
     row.append(b, text, icon);
-    if (title !== "Значки") { row.dataset.word = example; }
+    if (title !== "Значки") { row.dataset.word = example.split(",")[0]; }
     $("sounds").append(row);
   }
 }
@@ -424,17 +425,14 @@ $("sounds").onclick = e => {
   if (!word) return;
   silence();
   const found = words.find(w => w.word.toLowerCase() === word);
-  if (!found || words === TEST_WORDS) return speak(word, 1);
-  player.onended = player.onerror = null;
-  player.src = `audio/${found.id}_w.mp3?v=3`; player.playbackRate = 1;
+    player.onended = player.onerror = null;
+  player.src = found && words !== TEST_WORDS ? `audio/${found.id}_w.mp3?v=3` : `audio/ipa_${word}.mp3`; player.playbackRate = 1;
   player.play().catch(() => speak(word, 1));
 };
 document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
   if (mode === "audio" && current && !$("study").hidden) pause();
   stopRec(); silence(); $("sheet").hidden = false;
-  // 🔊 только там, где звук точно есть: запись из таблицы или голос телефона
-  for (const row of $("sounds").querySelectorAll("[data-word]"))
-    row.lastChild.textContent = window.speechSynthesis || words.some(w => w.word.toLowerCase() === row.dataset.word) ? "🔊" : "";
+  for (const row of $("sounds").querySelectorAll("[data-word]")) row.lastChild.textContent = "🔊";
 });
 $("closeIpa").onclick = () => { silence(); $("sheet").hidden = true; };
 load();
