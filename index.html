@@ -119,6 +119,9 @@ em{background:linear-gradient(transparent 62%,#c9a14a80 0)}
 #pick button{min-height:60px;border:1px solid var(--gold)}
 #pick [aria-pressed=true],#pick #pickOk{background:var(--btn);color:var(--btnt)}
 #menu .row button{font-size:14px}
+#voiceBtn{display:none}
+#menu .row{grid-template-columns:1fr}
+#menu>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -340,7 +343,7 @@ function next() {
   $("stress").textContent = "";
   const marked = sound.includes("ˈ") ? sound : sound.replace(/^\/(.+)\/$/, "/ˈ$1/");
   const single = marked !== sound;
-  marked.split(/(ˈ[^\sˌ\/]+|[А-ЯЁA-Z]{2,})/).forEach((part,i) => {
+  marked.split(/(ˈ[^\sˌ\/.]+|[А-ЯЁA-Z]{2,})/).forEach((part,i) => {
     const el = i % 2 ? document.createElement("mark") : document.createTextNode("");
     el.textContent = single ? part.replace("ˈ", "") : part; $("stress").append(el);
   });
@@ -380,10 +383,7 @@ const chosen = !!voice; voice = voice || "f";
 // Запись выбранным голосом; если её ещё нет, играет прежняя
 function clip(name, speed) {
   const go = url => { player.src = url; player.playbackRate = speed; return player.play(); };
-  return go(`audio/${voice}/${name}.mp3?v=4`).catch(e => {
-    if (e.name === "AbortError") throw e;
-    return go(`audio/${name}.mp3?v=3`);
-  });
+  return go(`audio/${name}.mp3?v=5`);
 }
 const clipName = field => `${current.id}_${field === "word" ? "w" : "p"}`;
 function setVoice(v) {
@@ -531,7 +531,8 @@ $("browser").onclick = () => tg.openLink(location.href.split("#")[0]);
 // Шпаргалка: значок | пример | подсказка
 // значок | слово-пример | транскрипция ({нужное место}) | пояснение
 const SOUNDS = {
-"Значки": `ˈta|time|/{ˈ}taɪm/|чёрточка сверху: следующий слог ударный
+"Значки": `.|sorry|/ˈsɒ{.}ri/|точка разделяет слоги
+ˈta|time|/{ˈ}taɪm/|чёрточка сверху: следующий слог ударный
 ˌta|understand|/{ˌ}ʌndəˈstænd/|чёрточка снизу: второе, более слабое ударение
 ː|meet|/mi{ː}t/|двоеточие: гласный тянется дольше
 ‿|name is|[neɪm{‿}ɪz]|два слова произносятся без паузы
@@ -623,7 +624,6 @@ $("pick").onclick = e => {
 };
 $("voiceBtn").onclick = () => { $("pick").hidden = false; };
 setVoice(voice);
-if (!chosen) { $("pick").hidden = false; try { localStorage.removeItem(VOICEKEY); } catch {} }
 document.fonts?.ready.then(() => fit());
 load();
 </script>
