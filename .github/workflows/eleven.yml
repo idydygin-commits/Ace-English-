@@ -1,0 +1,65 @@
+name: Голоса ElevenLabs
+on:
+  workflow_dispatch:
+  push:
+    paths: ['words.csv', '.github/workflows/eleven.yml']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Запись
+        env:
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          cat > /tmp/tts.py <<'PY'
+          import csv, hashlib, json, os, sys, urllib.request, urllib.error
+          VOICES = {'f': 'ptxpFJLWmX9O3Ffk7bIj', 'm': '9IzcwKmvwJcw58h3KnlH'}  # Lottie, Julian
+          MODEL = 'eleven_multilingual_v2'
+          SAY = {'live': 'to live'}
+          texts = {}
+          for r in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
+              texts[f"{r['id']}_w"] = SAY.get(r['word'], r['word']) + '.'
+              texts[f"{r['id']}_p"] = r['phrase_en']
+          for w in 'happy car boy here this usually job yes ready'.split():
+              texts['ipa_' + w] = w + '.'
+          os.makedirs('audio/f', exist_ok=True)
+          os.makedirs('audio/m', exist_ok=True)
+          path = 'audio/eleven.json'
+          done = json.load(open(path)) if os.path.exists(path) else {}
+          for v, voice in VOICES.items():
+              for name, text in texts.items():
+                  out = f'audio/{v}/{name}.mp3'
+                  mark = hashlib.sha1(f'{voice}|{MODEL}|{text}'.encode()).hexdigest()
+                  if done.get(out) == mark and os.path.exists(out):
+                      continue  # уже записано, кредиты не тратим
+                  req = urllib.request.Request(
+                      f'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128',
+                      data=json.dumps({'text': text, 'model_id': MODEL}).encode(),
+                      headers={'xi-api-key': os.environ['KEY'].strip(), 'Content-Type': 'application/json'})
+                  try:
+                      data = urllib.request.urlopen(req, timeout=60).read()
+                  except urllib.error.HTTPError as e:
+                      sys.exit(f'ОШИБКА {e.code} ({v}, {text}): {e.read().decode()[:500]}')
+                  open(out, 'wb').write(data)
+                  done[out] = mark
+                  json.dump(done, open(path, 'w'))
+          print('Все записи готовы')
+          PY
+          python3 /tmp/tts.py
+      - name: Сохранение
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          [ -d audio ] && git add audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Голоса ElevenLabs"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
