@@ -115,6 +115,10 @@ em{background:linear-gradient(transparent 62%,#c9a14a80 0)}
 .now{outline-offset:0;border-radius:10px}
 #stress mark{color:#1b2b22}
 .brand{padding:8px 14px}
+#pick{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;max-width:480px;margin:auto;text-align:center}
+#pick button{min-height:60px;border:1px solid var(--gold)}
+#pick [aria-pressed=true],#pick #pickOk{background:var(--btn);color:var(--btnt)}
+#menu .row button{font-size:14px}
 </style>
 </head>
 <body>
@@ -130,7 +134,7 @@ em{background:linear-gradient(transparent 62%,#c9a14a80 0)}
   <button class="mode" id="mNew">Новые слова<small id="nNew"></small></button>
   <button class="mode" id="mReview">Повторить сегодня<small id="nReview"></small></button>
   <button class="mode" id="mAudio">Аудио-тренажёр<small>Слушай и повторяй</small></button>
-  <button class="openIpa">Как читать транскрипцию (IPA)</button>
+  <div class="row"><button class="openIpa">Транскрипция (IPA)</button><button id="voiceBtn"></button></div>
 </section>
 
 <section id="study" class="screen" hidden>
@@ -156,6 +160,14 @@ em{background:linear-gradient(transparent 62%,#c9a14a80 0)}
   </div>
   <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
 </section>
+
+<div id="pick" hidden>
+  <h1>Выберите голос</h1>
+  <p class="hint">Нажмите, чтобы послушать. Голос можно сменить позже.</p>
+  <button data-voice="f">🔊 Lottie (женский)</button>
+  <button data-voice="m">🔊 Julian (мужской)</button>
+  <button id="pickOk">Продолжить</button>
+</div>
 
 <div id="sheet" hidden>
   <div class="top"><button id="closeIpa">← Назад</button></div>
@@ -361,15 +373,31 @@ function rate(known) {
 }
 
 const player = new Audio();
-const src = field => `audio/${current.id}_${field === "word" ? "w" : "p"}.mp3?v=3`;
+const VOICEKEY = "diggins-voice";
+let voice = null;
+try { voice = localStorage.getItem(VOICEKEY); } catch {}
+const chosen = !!voice; voice = voice || "f";
+// Запись выбранным голосом; если её ещё нет, играет прежняя
+function clip(name, speed) {
+  const go = url => { player.src = url; player.playbackRate = speed; return player.play(); };
+  return go(`audio/${voice}/${name}.mp3?v=4`).catch(e => {
+    if (e.name === "AbortError") throw e;
+    return go(`audio/${name}.mp3?v=3`);
+  });
+}
+const clipName = field => `${current.id}_${field === "word" ? "w" : "p"}`;
+function setVoice(v) {
+  voice = v;
+  try { localStorage.setItem(VOICEKEY, v); } catch {}
+  for (const b of $("pick").querySelectorAll("[data-voice]")) b.setAttribute("aria-pressed", b.dataset.voice === v);
+  $("voiceBtn").textContent = "Голос: " + (v === "f" ? "Lottie" : "Julian");
+}
 function silence() { player.pause(); window.speechSynthesis?.cancel(); }
 
 function say(field, speed) {
   silence();
   if (words === TEST_WORDS) return speak(current[field], speed);
-  player.src = src(field);
-  player.playbackRate = speed;
-  player.play().catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
+  clip(clipName(field), speed).catch(e => { if (e.name !== "AbortError") speak(current[field], speed); });
 }
 
 function speak(text, speed) {
@@ -402,9 +430,8 @@ function stopAll() {
 // Аудио-тренажёр: слово, фраза медленно, фраза обычно, пауза на повтор
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const playOnce = (field, speed) => new Promise((done, fail) => {
-  player.onended = done; player.onerror = fail;
-  player.src = src(field); player.playbackRate = speed;
-  player.play().catch(fail);
+  player.onended = done; player.onerror = null;
+  clip(clipName(field), speed).catch(fail);
 });
 
 async function train() {
@@ -580,8 +607,8 @@ $("sounds").onclick = e => {
   silence();
   const found = words.find(w => w.word.toLowerCase() === word);
     player.onended = player.onerror = null;
-  player.src = found && words !== TEST_WORDS ? `audio/${found.id}_w.mp3?v=3` : `audio/ipa_${word}.mp3`; player.playbackRate = 1;
-  player.play().catch(() => speak(word, 1));
+  const name = found && words !== TEST_WORDS ? `${found.id}_w` : `ipa_${word}`;
+  clip(name, 1).catch(e => { if (e.name !== "AbortError") speak(word, 1); });
 };
 document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
   if (mode === "audio" && current && !$("study").hidden) pause();
@@ -589,6 +616,14 @@ document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
   for (const row of $("sounds").querySelectorAll("[data-word]")) row.lastChild.textContent = "🔊";
 });
 $("closeIpa").onclick = () => { silence(); $("sheet").hidden = true; };
+$("pick").onclick = e => {
+  const v = e.target.dataset.voice;
+  if (v) { setVoice(v); silence(); player.onended = null; clip("1_p", 1).catch(() => {}); }
+  if (e.target.id === "pickOk") { setVoice(voice); silence(); $("pick").hidden = true; }
+};
+$("voiceBtn").onclick = () => { $("pick").hidden = false; };
+setVoice(voice);
+if (!chosen) { $("pick").hidden = false; try { localStorage.removeItem(VOICEKEY); } catch {} }
 document.fonts?.ready.then(() => fit());
 load();
 </script>
