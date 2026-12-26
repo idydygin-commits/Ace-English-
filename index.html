@@ -131,6 +131,11 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 .lesson[aria-current=true]{border-color:var(--gold)}
 .lesson small{font-weight:400}
 .lesson .bar{grid-column:1/-1;background:var(--soft)}
+#recRow{display:flex;gap:8px}
+#rec{flex:1;min-height:50px;background:var(--btn);color:var(--btnt)}
+#rec.on{background:var(--bad);color:#fff}
+#replay{border:1px solid var(--gold)}
+#mic:not(.rec){background:none;color:var(--link);border:0;min-height:36px;font-size:14px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -168,7 +173,8 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="result" aria-live="polite"></div>
   <button id="browser" hidden>Открыть в браузере</button>
   <div id="manual">
-    <button id="mic">🎤 Произнести вслух</button>
+    <div id="recRow"><button id="rec">🎙 Записать себя: фразу</button><button id="replay" hidden>▶ Ещё раз</button></div>
+    <button id="mic">Проверить, понял ли телефон</button>
     <div class="row" style="margin-top:8px"><button id="hard">Повторить</button><button id="know">Знаю уверенно</button></div>
   </div>
   <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
@@ -344,7 +350,7 @@ function reveal(open) {
 }
 
 function next() {
-  stopRec(); silence();
+  stopRec(); silence(); dropTake();
   current = queue[0];
   if (!current) {
     if (mode !== "audio") {
@@ -484,7 +490,66 @@ function show(message, cls, offerBrowser) {
 
 function stopRec() {
   if (rec) { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); rec = null; }
-  $("mic").classList.remove("rec"); $("mic").textContent = "🎤 Произнести вслух";
+  $("mic").classList.remove("rec"); $("mic").textContent = "Проверить, понял ли телефон";
+}
+
+// «Записать себя»: микрофон запрашиваем один раз и держим, запись никуда не отправляется
+const mine = new Audio();
+let stream = null, taker = null, takeUrl = "", takeId = 0, idle, stopTimer, lastField = "phrase_en";
+
+const recLabel = () => $("rec").textContent = `🎙 Записать себя: ${lastField === "word" ? "слово" : "фразу"}`;
+function releaseMic() { stream?.getTracks().forEach(t => t.stop()); stream = null; }
+function quiet() { player.onended = null; mine.pause(); silence(); }
+
+// Новая карточка или выход: незаконченная запись отменяется
+function dropTake() {
+  takeId++; clearTimeout(stopTimer);
+  if (taker) { taker.onstop = null; if (taker.state !== "inactive") taker.stop(); taker = null; }
+  stream?.getTracks().forEach(t => t.enabled = false);
+  mine.pause();
+  if (takeUrl) URL.revokeObjectURL(takeUrl);
+  takeUrl = ""; lastField = "phrase_en";
+  $("replay").hidden = true; $("rec").classList.remove("on"); recLabel();
+}
+
+function compare() {
+  quiet();
+  player.onended = () => { player.onended = null; mine.src = takeUrl; mine.play().catch(() => {}); };
+  clip(clipName(lastField), 1).catch(e => { if (e.name !== "AbortError") speak(current[lastField], 1); });
+}
+
+async function record() {
+  if (taker) { if (taker.state === "recording") taker.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+    return show("Здесь запись не поддерживается. Откройте приложение в Chrome или Safari.", "bad", true);
+  stopRec(); quiet(); show("");
+  const id = ++takeId;
+  try {
+    if (!stream?.getAudioTracks().some(t => t.readyState === "live"))
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (id !== takeId) return;
+    stream.getTracks().forEach(t => t.enabled = true);
+    const chunks = [];
+    taker = new MediaRecorder(stream);
+    taker.ondataavailable = e => chunks.push(e.data);
+    taker.onstop = () => {
+      clearTimeout(stopTimer);
+      stream?.getTracks().forEach(t => t.enabled = false);
+      if (takeUrl) URL.revokeObjectURL(takeUrl);
+      takeUrl = URL.createObjectURL(new Blob(chunks, { type: taker.mimeType }));
+      taker = null;
+      $("rec").classList.remove("on"); recLabel(); $("replay").hidden = false;
+      show("Сначала образец, потом вы.", "ok");
+      compare();
+    };
+    taker.start();
+    $("rec").classList.add("on"); $("rec").textContent = "⏹ Говорите… нажмите, когда закончите";
+    stopTimer = setTimeout(() => { if (taker?.state === "recording") taker.stop(); }, 8000);
+    clearTimeout(idle); idle = setTimeout(releaseMic, 5 * 6e4);
+  } catch {
+    taker = null;
+    show("Нет доступа к микрофону. Разрешите его, когда появится окно.", "bad", true);
+  }
 }
 
 function mark(id) {
@@ -492,7 +557,7 @@ function mark(id) {
 }
 
 function stopAll() {
-  mark(); run++; stopRec(); silence(); $("turn").textContent = "";
+  mark(); run++; stopRec(); silence(); dropTake(); $("turn").textContent = "";
   lock?.release(); lock = null;
 }
 
@@ -586,10 +651,14 @@ $("card").addEventListener("touchend", e => {
   next();
   $("fit").animate?.([{ opacity: 0, transform: `translateX(${dx < 0 ? 40 : -40}px)` }, { opacity: 1, transform: "none" }], 220);
 });
-$("sayWord").onclick = () => { if (mode === "audio") pause(); stopRec(); say("word", 1); };
-document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { stopRec(); say("phrase_en", +b.dataset.rate); });
+$("sayWord").onclick = () => { if (mode === "audio") pause(); stopRec(); quiet(); if (!taker) { lastField = "word"; recLabel(); } say("word", 1); };
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { stopRec(); quiet(); if (!taker) { lastField = "phrase_en"; recLabel(); } say("phrase_en", +b.dataset.rate); });
 $("show").onclick = () => reveal(true);
-$("mic").onclick = listen;
+$("mic").onclick = () => { dropTake(); listen(); };
+$("rec").onclick = record;
+$("replay").onclick = compare;
+if (inTelegram) $("mic").hidden = true; // в Telegram проверка спрашивает разрешение каждый раз
+document.addEventListener("visibilitychange", () => { if (document.hidden) { dropTake(); releaseMic(); } });
 $("know").onclick = () => rate(true);
 $("hard").onclick = () => rate(false);
 $("mNew").onclick = () => start("new");
