@@ -99,3 +99,53 @@ id,word,stress_hint,translation,phrase_en,phrase_ru,module,phrase_ipa,phrase_tip
 98,drink,/drɪŋk/ ([dr] похоже на [dʒr]),пить,What would you like to drink?,Что будете пить?,Урок 10: Еда и напитки,[ˈwɒt wʊdʒʊ ˈlaɪk tə ˈdrɪŋk],to слабое: [tə].
 99,breakfast,/ˈbrek.fəst/,завтрак,Breakfast is ready.,Завтрак готов.,Урок 10: Еда и напитки,[ˈbrek.fəst ɪz ˈred.i],breakfast‿is слитно.
 100,hungry,/ˈhʌŋ.ɡri/,голодный,Are you hungry?,Ты голоден?,Урок 10: Еда и напитки,[ə jʊ ˈhʌŋ.ɡri],Are you = [ə jʊ].
+101,home,/həʊm/,дом (где живёшь),I’m at home.,Я дома.,Урок 11: Дом,[aɪm ət ˈhəʊm],at слабое: [ət].
+102,house,/haʊs/,дом (здание),They have a big house.,У них большой дом.,Урок 11: Дом,[ðeɪ ˈhæv ə bɪɡ ˈhaʊs],have‿a = [hævə].
+103,room,/ruːm/,комната,This is my room.,Это моя комната.,Урок 11: Дом,[ˈðɪs ɪz maɪ ˈruːm],this‿is слитно.
+104,kitchen,/ˈkɪtʃ.ɪn/,кухня,She’s in the kitchen.,Она на кухне.,Урок 11: Дом,[ʃiz ɪn ðə ˈkɪtʃ.ɪn],the перед согласной: [ðə].
+105,bathroom,/ˈbɑːθ.ruːm/ (в британском долгое [ɑː]),"ванная, туалет",Where’s the bathroom?,Где ванная?,Урок 11: Дом,[ˈweəz ðə ˈbɑːθ.ruːm],where is = where’s.
+106,bed,/bed/,кровать,I’m going to bed.,Я иду спать.,Урок 11: Дом,[aɪm ˈɡəʊ.ɪŋ tə ˈbed],to слабое: [tə].
+107,door,/dɔː/ ([r] не звучит),дверь,"Close the door, please.","Закройте дверь, пожалуйста.",Урок 11: Дом,[ˈkləʊz ðə ˈdɔː ˈpliːz],the слабое: [ðə].
+108,window,/ˈwɪn.dəʊ/,окно,Can I open the window?,Можно открыть окно?,Урок 11: Дом,[kən aɪ ˈəʊ.pən ðə ˈwɪn.dəʊ],can слабое: [kən].
+109,table,/ˈteɪ.bəl/ («тёмный» [l]),стол,"A table for two, please.","Столик на двоих, пожалуйста.",Урок 11: Дом,[ə ˈteɪ.bəl fə ˈtuː ˈpliːz],for слабое: [fə].
+110,chair,/tʃeə/,стул,Is this chair free?,Этот стул свободен?,Урок 11: Дом,[ɪz ðɪs ˈtʃeə ˈfriː],is‿this слитно.
+111,street,/striːt/,улица,I live on this street.,Я живу на этой улице.,Урок 12: Город и транспорт,[aɪ ˈlɪv ɒn ðɪs ˈstriːt],live‿on без паузы.
+112,shop,/ʃɒp/,магазин,The shop is closed.,Магазин закрыт.,Урок 12: Город и транспорт,[ðə ˈʃɒp ɪz ˈkləʊzd],shop‿is слитно.
+113,station,/ˈsteɪ.ʃən/,"станция, вокзал",Where’s the station?,Где станция?,Урок 12: Город и транспорт,[ˈweəz ðə ˈsteɪ.ʃən],where is = where’s.
+114,bus,/bʌs/,автобус,Is this the right bus?,Это нужный автобус?,Урок 12: Город и транспорт,[ɪz ðɪs ðə ˌraɪp ˈbʌs],[t] перед [b] уподобляется: [p].
+115,train,/treɪn/ ([tr] похоже на [tʃr]),поезд,The train is late.,Поезд опаздывает.,Урок 12: Город и транспорт,[ðə ˈtreɪn ɪz ˈleɪt],train‿is слитно.
+116,car,/kɑː/ ([r] не звучит),машина,My car is outside.,Моя машина на улице.,Урок 12: Город и транспорт,[maɪ ˈkɑːr ɪz ˌaʊtˈsaɪd],Связующее [r]: car‿is.
+117,taxi,/ˈtæk.si/,такси,Can you call a taxi?,Можете вызвать такси?,Урок 12: Город и транспорт,[kən jʊ ˈkɔːl ə ˈtæk.si],call‿a слитно.
+118,ticket,/ˈtɪk.ɪt/,билет,"One ticket to London, please.",Один билет до Лондона.,Урок 12: Город и транспорт,[wʌn ˈtɪk.ɪt tə ˈlʌn.dən ˈpliːz],to слабое: [tə].
+119,left,/left/,"налево, левый",Turn left here.,Здесь поверните налево.,Урок 12: Город и транспорт,[ˌtɜːn ˈlef ˈhɪə],[t] между согласными выпадает.
+120,right,/raɪt/,"направо, правый",It’s on the right.,Это справа.,Урок 12: Город и транспорт,[ɪts ɒn ðə ˈraɪt],it’s короткое и безударное.
+121,money,/ˈmʌn.i/,деньги,I don’t have any money.,У меня нет денег.,Урок 13: Покупки и деньги,[aɪ ˈdəʊnt hæv ˌen.i ˈmʌn.i],any‿money без паузы.
+122,price,/praɪs/,цена,What’s the price?,Какая цена?,Урок 13: Покупки и деньги,[ˈwɒts ðə ˈpraɪs],what is = what’s.
+123,buy,/baɪ/ (u не читается),покупать,Where can I buy it?,Где это можно купить?,Урок 13: Покупки и деньги,[ˈweə kən aɪ ˈbaɪ ɪt],buy‿it: лёгкий [j].
+124,pay,/peɪ/,платить,Where do I pay?,Где оплатить?,Урок 13: Покупки и деньги,[ˈweə dʊ aɪ ˈpeɪ],do перед гласным: [dʊ].
+125,card,/kɑːd/,карта,Can I use my card?,Можно картой?,Урок 13: Покупки и деньги,[kən aɪ ˈjuːz maɪ ˈkɑːd],can слабое: [kən].
+126,cash,/kæʃ/,наличные,Do you take cash?,Вы принимаете наличные?,Урок 13: Покупки и деньги,[dʒə teɪk ˈkæʃ],Do you = [dʒə].
+127,bag,/bæɡ/,"сумка, пакет",Do you need a bag?,Вам нужен пакет?,Урок 13: Покупки и деньги,[dʒə ˈniːd ə ˈbæɡ],need‿a слитно.
+128,size,/saɪz/,размер,What size are you?,Какой у вас размер?,Урок 13: Покупки и деньги,[wɒt ˈsaɪz ə juː],are слабое: [ə].
+129,try,/traɪ/,"пробовать, примерять",Can I try it on?,Можно примерить?,Урок 13: Покупки и деньги,[kən aɪ ˈtraɪ ɪt ˈɒn],try‿it‿on одной цепочкой.
+130,receipt,/rɪˈsiːt/ (p не читается),чек,Can I have a receipt?,Можно чек?,Урок 13: Покупки и деньги,[kən aɪ ˈhæv ə rɪˈsiːt],have‿a = [hævə].
+131,job,/dʒɒb/,работа (должность),I love my job.,Я люблю свою работу.,Урок 14: Работа и учёба,[aɪ ˈlʌv maɪ ˈdʒɒb],love‿my без паузы.
+132,office,/ˈɒf.ɪs/,офис,I’m at the office.,Я в офисе.,Урок 14: Работа и учёба,[aɪm ət ði ˈɒf.ɪs],the перед гласной: [ði].
+133,boss,/bɒs/,начальник,My boss is busy.,Мой начальник занят.,Урок 14: Работа и учёба,[maɪ ˈbɒs ɪz ˈbɪz.i],boss‿is слитно.
+134,school,/skuːl/,школа,The children are at school.,Дети в школе.,Урок 14: Работа и учёба,[ðə ˈtʃɪl.drən ər ət ˈskuːl],Связующее [r]: are‿at.
+135,student,/ˈstjuː.dənt/ (после [t] есть [j]),"студент, ученик",I’m a student.,Я студент.,Урок 14: Работа и учёба,[aɪm ə ˈstjuː.dənt],I’m‿a слитно.
+136,teacher,/ˈtiː.tʃə/,учитель,Our teacher is great.,Наш учитель отличный.,Урок 14: Работа и учёба,[ɑː ˈtiː.tʃər ɪz ˈɡreɪt],Связующее [r]: teacher‿is.
+137,lesson,/ˈles.ən/,урок,The lesson starts now.,Урок начинается.,Урок 14: Работа и учёба,[ðə ˈles.ən stɑːts ˈnaʊ],the слабое: [ðə].
+138,book,/bʊk/,книга,This book is interesting.,Эта книга интересная.,Урок 14: Работа и учёба,[ðɪs ˈbʊk ɪz ˈɪn.trə.stɪŋ],interesting часто из трёх слогов.
+139,learn,/lɜːn/ ([r] не звучит),"учить, узнавать",I want to learn English.,Я хочу выучить английский.,Урок 14: Работа и учёба,[aɪ ˈwɒnə ˈlɜːn ˈɪŋ.ɡlɪʃ],want to = [ˈwɒnə].
+140,read,/riːd/,читать,I like to read.,Я люблю читать.,Урок 14: Работа и учёба,[aɪ ˈlaɪk tə ˈriːd],to слабое: [tə].
+141,one,/wʌn/ (начинается с [w]),один,"One moment, please.","Одну минуту, пожалуйста.",Урок 15: Числа,[wʌm ˈməʊ.mənt ˈpliːz],[n] перед [m] уподобляется: [m].
+142,two,/tuː/ (w не читается),два,"Two coffees, please.","Два кофе, пожалуйста.",Урок 15: Числа,[ˈtuː ˈkɒf.iz ˈpliːz],"Оба слова ударные, без паузы."
+143,three,"/θriː/ ([θ], не «ф» и не «с»)",три,I have three children.,У меня трое детей.,Урок 15: Числа,[aɪ ˈhæv ˈθriː ˈtʃɪl.drən],have здесь полное: [hæv].
+144,five,/faɪv/ (на конце звонкое [v]),пять,It’s five o’clock.,Пять часов.,Урок 15: Числа,[ɪts ˈfaɪv əˈklɒk],five‿o’clock слитно.
+145,eight,/eɪt/ (gh не читается),восемь,I start at eight.,Я начинаю в восемь.,Урок 15: Числа,[aɪ ˈstɑːt ət ˈeɪt],at слабое: [ət].
+146,ten,/ten/,десять,It costs ten pounds.,Это стоит десять фунтов.,Урок 15: Числа,[ɪt ˈkɒsts tem ˈpaʊndz],[n] перед [p] уподобляется: [m].
+147,thirteen,/ˌθɜːˈtiːn/ (ударение на конце),тринадцать,She’s thirteen.,Ей тринадцать.,Урок 15: Числа,[ʃiz ˌθɜːˈtiːn],she is = she’s.
+148,thirty,/ˈθɜː.ti/ (ударение в начале),тридцать,He’s thirty.,Ему тридцать.,Урок 15: Числа,[hiz ˈθɜː.ti],he is = he’s.
+149,hundred,/ˈhʌn.drəd/,сто,It’s a hundred metres.,Это в ста метрах.,Урок 15: Числа,[ɪts ə ˈhʌn.drəd ˈmiː.təz],it’s‿a слитно.
+150,thousand,/ˈθaʊ.zənd/,тысяча,It costs a thousand pounds.,Это стоит тысячу фунтов.,Урок 15: Числа,[ɪt ˈkɒsts ə ˈθaʊ.zəm ˈpaʊndz],Перед [p] возможно [nd] → [m].

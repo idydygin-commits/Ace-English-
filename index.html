@@ -531,11 +531,14 @@ function pause() {
   $("pause").textContent = "▶ Продолжить"; $("turn").textContent = "Пауза";
 }
 
+const NUM = {1:"one",2:"two",3:"three",4:"four",5:"five",8:"eight",10:"ten",13:"thirteen",30:"thirty",100:"hundred",1000:"thousand"};
 const clean = s => s.toLowerCase().replace(/’/g,"'")
+  .replace(/(\d),(\d{3})/g,"$1$2").replace(/£\s?(\d+)/g,"$1 pounds").replace(/\d+/g, n => NUM[n] || n)
+  .replace(/\b(a|one) (hundred|thousand)\b/g,"$2").replace(/\bmeters\b/g,"metres")
   .replace(/\bi'm\b/g,"i am").replace(/\b(it|that|what|where|she|he|there)'s\b/g,"$1 is").replace(/'re\b/g," are")
   .replace(/\bdon't\b/g,"do not").replace(/\bcan't\b|\bcannot\b/g,"can not")
   .normalize("NFD").replace(/[\u0300-\u036f']/g,"")
-  .replace(/\b1\b/g,"one").replace(/[^a-z0-9]+/g," ").trim();
+  .replace(/[^a-z0-9]+/g," ").trim();
 
 function listen() {
   if (rec) { rec.stop(); return; }
