@@ -190,6 +190,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="sounds"></div>
 </div>
 
+<script src="voice.js?v=1"></script>
 <script>
 // Ссылка на CSV. По умолчанию это файл words.csv рядом с index.html.
 // Для Google Таблицы: Файл → Поделиться → Опубликовать в интернете → CSV, и вставьте ссылку сюда.
@@ -446,7 +447,9 @@ const chosen = !!voice; voice = voice || "f";
 // Запись выбранным голосом; если её ещё нет, играет прежняя
 function clip(name, speed) {
   const go = url => { player.src = url; player.playbackRate = speed; return player.play(); };
-  return go(`audio/${name}.mp3?v=5`);
+  const old = () => go(`audio/${name}.mp3?v=5`);
+  const own = window.RECORDED?.[name]; // записи из voice.js
+  return own ? go(own).catch(e => { if (e.name === "AbortError") throw e; return old(); }) : old();
 }
 const clipName = field => `${current.id}_${field === "word" ? "w" : "p"}`;
 function setVoice(v) {
