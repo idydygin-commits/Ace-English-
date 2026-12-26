@@ -144,7 +144,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="goal" role="group" aria-label="Цель на день"><span>Новых слов в день:</span><button>5</button><button>10</button><button>15</button><button>20</button></div>
   <select id="module" hidden></select>
   <button id="lessonBtn"></button>
-  <button class="mode" id="mNew">Новые слова<small id="nNew"></small></button>
+  <button class="mode" id="mNew"><span id="tNew">Новые слова</span><small id="nNew"></small></button>
   <button class="mode" id="mReview">Повторить сегодня<small id="nReview"></small></button>
   <button class="mode" id="mAudio">Аудио-тренажёр<small>Слушай и повторяй</small></button>
   <div class="row"><button class="openIpa">Транскрипция (IPA)</button><button id="voiceBtn"></button></div>
@@ -162,7 +162,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
       <p id="phrase" lang="en"></p>
       <p id="phraseRu" class="hint tr"></p>
       <div id="speech" class="tr"><small>В беглой речи</small><p id="pipa" class="ipa"></p><p id="ptip"></p></div>
-      <div class="row" id="phraseButtons"><button data-rate="1">🔊 Обычно</button><button data-rate="0.65">🔊 Медленно</button></div>
+      <div class="row" id="phraseButtons"><button data-rate="1">🔊 Обычно</button><button data-rate="0.8">🔊 Медленно</button></div>
     </div>
   </div></div>
   <div id="result" aria-live="polite"></div>
@@ -308,6 +308,9 @@ function menu() {
   for (const b of $("goal").querySelectorAll("button")) b.setAttribute("aria-pressed", +b.textContent === goal);
   $("lessonBtn").textContent = $("module").value + "  ▾";
   $("nNew").textContent = !left ? "Все слова пройдены. Повторить урок целиком" : n < goal ? `Сегодня ${n} из ${goal} · всего новых: ${left}` : `Цель выполнена: ${n}. Хотите ещё ${Math.min(goal, left)}?`;
+  const passed = lesson().length > 0 && !fresh().length;
+  $("tNew").textContent = passed ? "Пройти урок ещё раз" : "Новые слова";
+  if (passed) $("nNew").textContent = `${lesson().length} слов · прогресс сохранён`;
   $("streak").textContent = streak() ? `Серия: ${streak()} дн.` : "Начните серию";
   $("stages").textContent = "";
   for (const [name, min, max] of [["Учу",0,0],["Закрепляю",1,2],["Уверенно",3,4],["Освоено",5,5]]) {
@@ -321,7 +324,7 @@ function menu() {
 function start(m) {
   mode = m;
   const unseen = [...fresh(), ...words.filter(w => !progress[w.id] && w.module !== $("module").value)];
-  queue = m === "review" ? today() : m === "new" && unseen.length ? unseen.slice(0, goal - newToday() > 0 ? goal - newToday() : goal) : lesson();
+  queue = m === "review" ? today() : m === "new" && fresh().length ? unseen.slice(0, goal - newToday() > 0 ? goal - newToday() : goal) : lesson();
   $("done").textContent = "";
   if (!queue.length) return;
   paused = false;
@@ -504,7 +507,7 @@ async function train() {
   const id = ++run, alive = () => id === run;
   $("pause").textContent = "⏸ Пауза"; $("turn").textContent = "Слушайте";
   try {
-    for (const [field, speed] of [["word",1],["phrase_en",0.65],["phrase_en",1]]) {
+    for (const [field, speed] of [["word",1],["phrase_en",0.8],["phrase_en",1]]) {
       mark(field === "word" ? "word" : "phrase");
       $("turn").textContent = field === "word" ? "Слово" : speed < 1 ? "Фраза, медленно" : "Фраза, обычно";
       await playOnce(field, speed); if (!alive()) return;
@@ -700,7 +703,7 @@ $("lessonBtn").onclick = () => {
     bar.className = "bar"; fill.style.width = seen / list.length * 100 + "%"; bar.append(fill);
     b.className = "lesson"; b.setAttribute("aria-current", o.value === $("module").value);
     b.append(title, count, bar);
-    b.onclick = () => { $("module").value = o.value; $("lessons").hidden = true; menu(); };
+    b.onclick = () => { $("module").value = o.value; $("lessons").hidden = true; menu(); if (seen === list.length) start("new"); };
     $("list").append(b);
   }
   $("lessons").hidden = false;
