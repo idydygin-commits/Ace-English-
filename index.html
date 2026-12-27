@@ -136,6 +136,10 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #rec.on{background:var(--bad);color:#fff}
 #replay{border:1px solid var(--gold)}
 #mic:not(.rec){background:none;color:var(--link);border:0;min-height:36px;font-size:14px;margin-top:4px}
+#voices{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:13px;color:var(--hint)}
+#voices span{grid-column:1/-1}
+#voices button{min-height:40px}
+#voices button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 </style>
 </head>
 <body>
@@ -148,11 +152,12 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="stages"></div>
   <div id="goal" role="group" aria-label="Цель на день"><span>Новых слов в день:</span><button>5</button><button>10</button><button>15</button><button>20</button></div>
   <select id="module" hidden></select>
+  <div id="voices" role="group" aria-label="Голос диктора"><span>Голос диктора (пока в уроке 1):</span><button data-voice="f">🔊 Женский</button><button data-voice="m">🔊 Мужской</button></div>
   <button id="lessonBtn"></button>
   <button class="mode" id="mNew"><span id="tNew">Новые слова</span><small id="nNew"></small></button>
   <button class="mode" id="mReview">Повторить сегодня<small id="nReview"></small></button>
   <button class="mode" id="mAudio">Аудио-тренажёр<small>Слушай и повторяй</small></button>
-  <div class="row"><button class="openIpa">Транскрипция (IPA)</button><button id="voiceBtn"></button></div>
+  <div class="row"><button class="openIpa">Транскрипция (IPA)</button></div>
 </section>
 
 <section id="study" class="screen" hidden>
@@ -180,14 +185,6 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
 </section>
 
-<div id="pick" hidden>
-  <h1>Выберите голос</h1>
-  <p class="hint">Нажмите, чтобы послушать. Голос можно сменить позже.</p>
-  <button data-voice="f">🔊 Lottie (женский)</button>
-  <button data-voice="m">🔊 Julian (мужской)</button>
-  <button id="pickOk">Продолжить</button>
-</div>
-
 <div id="lessons" hidden><div class="top"><button id="closeLessons">← Назад</button></div><h1>Уроки</h1><div id="list"></div></div>
 
 <div id="sheet" hidden>
@@ -196,7 +193,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="sounds"></div>
 </div>
 
-<script src="voice.js?v=2"></script>
+<script src="voice.js?v=3"></script>
 <script>
 // Ссылка на CSV. По умолчанию это файл words.csv рядом с index.html.
 // Для Google Таблицы: Файл → Поделиться → Опубликовать в интернете → CSV, и вставьте ссылку сюда.
@@ -458,16 +455,16 @@ function clip(name, speed) {
   const go = (url, rate = speed) => { player.src = url; player.playbackRate = rate; return player.play(); };
   const old = () => go(`audio/${name}.mp3?v=5`);
   // Для медленной фразы берём настоящую медленную запись, если она есть
-  const slow = speed < 1 && name.endsWith("_p") ? window.RECORDED?.[name.slice(0, -2) + "_s"] : null;
-  const own = slow || window.RECORDED?.[name]; // записи из voice.js
+  const who = voice === "m" ? "m_" : "";
+  const slow = speed < 1 && name.endsWith("_p") ? window.RECORDED?.[who + name.slice(0, -2) + "_s"] : null;
+  const own = slow || window.RECORDED?.[who + name]; // записи из voice.js
   return own ? go(own, slow ? 1 : speed).catch(e => { if (e.name === "AbortError") throw e; return old(); }) : old();
 }
 const clipName = field => `${current.id}_${field === "word" ? "w" : "p"}`;
 function setVoice(v) {
   voice = v;
   try { localStorage.setItem(VOICEKEY, v); } catch {}
-  for (const b of $("pick").querySelectorAll("[data-voice]")) b.setAttribute("aria-pressed", b.dataset.voice === v);
-  $("voiceBtn").textContent = "Голос: " + (v === "f" ? "Lottie" : "Julian");
+  for (const b of $("voices").querySelectorAll("[data-voice]")) b.setAttribute("aria-pressed", b.dataset.voice === v);
 }
 function silence() { player.pause(); window.speechSynthesis?.cancel(); }
 
@@ -760,30 +757,13 @@ document.querySelectorAll(".openIpa").forEach(b => b.onclick = () => {
   for (const row of $("sounds").querySelectorAll("[data-word]")) row.lastChild.textContent = "🔊";
 });
 $("closeIpa").onclick = () => { silence(); $("sheet").hidden = true; };
-$("pick").onclick = e => {
-  const v = e.target.dataset.voice;
-  if (v) { setVoice(v); silence(); player.onended = null; clip("1_p", 1).catch(() => {}); }
-  if (e.target.id === "pickOk") { setVoice(voice); silence(); $("pick").hidden = true; }
+$("voices").onclick = e => {
+  const v = e.target.closest("[data-voice]")?.dataset.voice;
+  if (!v) return;
+  setVoice(v); quiet();
+  clip("1_p", 1).catch(() => {}); // сразу даём послушать выбранный голос
 };
-$("voiceBtn").onclick = () => { $("pick").hidden = false; };
 setVoice(voice);
-$("lessonBtn").onclick = () => {
-  $("list").textContent = "";
-  for (const o of $("module").options) {
-    const list = words.filter(w => w.module === o.value), seen = list.filter(w => progress[w.id]).length;
-    const b = document.createElement("button"), title = document.createElement("span"), count = document.createElement("small"), bar = document.createElement("div"), fill = document.createElement("i");
-    title.textContent = o.value;
-    count.textContent = seen === list.length ? "✓ пройден" : `${seen} из ${list.length}`;
-    bar.className = "bar"; fill.style.width = seen / list.length * 100 + "%"; bar.append(fill);
-    b.className = "lesson"; b.setAttribute("aria-current", o.value === $("module").value);
-    b.append(title, count, bar);
-    b.onclick = () => { $("module").value = o.value; $("lessons").hidden = true; menu(); if (seen === list.length) start("new"); };
-    $("list").append(b);
-  }
-  $("lessons").hidden = false;
-  $("list").querySelector('[aria-current=true]')?.scrollIntoView({ block: "center" });
-};
-$("closeLessons").onclick = () => { $("lessons").hidden = true; };
 document.fonts?.ready.then(() => fit());
 load().then(cloudLoad);
 </script>
