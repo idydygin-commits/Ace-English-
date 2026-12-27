@@ -158,6 +158,14 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #menu .mode{flex:1 0 auto;border:1.5px solid var(--gold)}
 #menu .mode small{margin-top:2px}
 #menu .openIpa{border:1.5px solid var(--gold)}
+#art{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:8px 12px 24px;max-width:480px;margin:auto;z-index:7}
+#cards,.ex3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#cards button,.ex3 button{border:1.5px solid var(--gold);padding:6px}
+.draw{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:8px 0}
+.draw figure{background:var(--card);border-radius:14px;padding:6px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:12px;color:var(--hint)}
+.draw svg{width:100%;color:var(--text)}
+#artBody p{margin:6px 0;font-size:15px}
+.ex3{margin:10px 0}
 </style>
 </head>
 <body>
@@ -205,9 +213,13 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 
 <div id="lessons" hidden><div class="top"><button id="closeLessons">← Назад</button></div><h1>Уроки</h1><div id="list"></div></div>
 
+<div id="art" hidden><div class="top"><button id="closeArt">← Назад</button></div><div id="artBody"></div></div>
+
 <div id="sheet" hidden>
   <div class="top"><button id="closeIpa">← Назад</button></div>
   <p id="intro">Транскрипция показывает, как произносится слово. Русские сравнения приблизительны. Нажмите на строку с 🔊, чтобы услышать слово-пример.</p>
+  <h2>Как произнести: карточки звуков</h2>
+  <div id="cards"><button data-card="θ">[θ] think</button><button data-card="w">[w] why</button><button data-card="r">[r] ready</button></div>
   <div id="sounds"></div>
 </div>
 
@@ -799,6 +811,51 @@ $("lessonBtn").onclick = () => {
   $("list").querySelector('[aria-current=true]')?.scrollIntoView({ block: "center" });
 };
 $("closeLessons").onclick = () => { $("lessons").hidden = true; };
+// Карточки звуков: вид сбоку (лицо слева) и вид губ спереди
+const SIDE = (tongue, lips, extra) => `<svg viewBox="0 0 180 170" role="img" aria-label="Вид сбоку">
+<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M48 8 C40 26 24 42 20 52 L34 58"/>
+<path d="M52 70 L62 62 Q68 50 80 46 Q105 36 128 48 Q146 58 156 74" /><path d="M164 34 L164 165"/>
+<path d="M44 124 Q42 150 70 160 L110 166"/><path d="${lips}" fill="#b9685c" stroke="#7c352d" stroke-width="2"/></g>
+<path d="${tongue}" fill="#d98373" stroke="#8d4237" stroke-width="2"/>
+<g fill="#fff" stroke="currentColor" stroke-width="2"><path d="M50 68 L60 68 L55 86 Z"/><path d="M51 112 L61 112 L56 95 Z"/></g>${extra}</svg>`;
+const LIPS = "M34 58 C24 62 27 77 41 76 C50 75 48 66 44 63 Z M44 124 C46 116 28 114 33 103 C37 95 50 99 48 107 C47 114 40 117 44 124 Z",
+  ROUND = "M34 58 C16 62 12 80 28 82 C44 84 49 72 44 64 Z M44 124 C46 116 14 116 18 101 C22 89 48 92 49 104 C49 114 40 117 44 124 Z";
+const front = inner => `<svg viewBox="0 0 120 90" role="img" aria-label="Вид губ спереди">${inner}</svg>`;
+const lip = d => `<path d="${d}" fill="#b9685c" stroke="#7c352d" stroke-width="2" fill-rule="evenodd"/>`;
+const CARDS = {
+  "θ": { words: ["think", "three", "thank you"],
+    side: SIDE("M47 89 Q70 82 100 86 Q140 90 150 118 L152 160 L110 160 Q96 118 62 98 Q52 95 47 89 Z", LIPS, `<path d="M70 78 L34 82 m8 -5 l-8 5 l9 4" fill="none" stroke="#c9a14a" stroke-width="3"/>`),
+    front: front(lip("M12 45 Q40 16 60 26 Q80 16 108 45 Q80 76 60 74 Q40 76 12 45Z M24 45 Q60 28 96 45 Q60 64 24 45Z") + `<path d="M36 38 Q60 33 84 38 L84 43 L36 43Z" fill="#fff" stroke="#888"/><ellipse cx="60" cy="48" rx="17" ry="5" fill="#d98373" stroke="#8d4237"/>`),
+    info: ["Кончик у края верхних зубов или чуть между зубами, язык плоский.", "Нейтральные, расслаблены.", "Чуть приоткрыта.", "Голоса нет, воздух идёт через узкую щель.", "«с» или «ф»: think превращается в sink."] },
+  "w": { words: ["why", "what", "one"],
+    side: SIDE("M62 101 Q80 100 100 80 Q122 56 142 72 Q154 86 152 160 L112 160 Q100 118 64 108 Q58 104 62 101 Z", ROUND, ""),
+    front: front(lip("M32 45 Q42 20 60 27 Q78 20 88 45 Q78 72 60 71 Q42 72 32 45Z M51 45 a9 8 0 1 0 18 0 a9 8 0 1 0 -18 0Z")),
+    info: ["Задняя часть поднята к мягкому нёбу, кончик внизу.", "Округлены и вытянуты вперёд, затем быстро раскрываются.", "Почти закрыта, открывается на следующем гласном.", "Звонкий, скользит в гласный.", "«в» с зубами на губе: west звучит как vest."] },
+  "r": { words: ["ready", "right", "room"],
+    side: SIDE("M78 68 Q82 66 84 73 Q92 94 112 90 Q136 80 148 96 Q156 108 152 160 L112 160 Q100 122 82 104 Q70 82 78 68 Z", "M34 58 C20 62 21 79 36 79 C48 79 49 69 44 64 Z M44 124 C46 116 22 115 26 102 C30 92 49 95 48 106 C48 114 40 117 44 124 Z", ""),
+    front: front(lip("M22 45 Q42 19 60 27 Q78 19 98 45 Q78 72 60 71 Q42 72 22 45Z M40 45 Q60 33 80 45 Q60 58 40 45Z")),
+    info: ["Кончик поднят к задней части альвеол и не касается их. Бока языка у верхних задних зубов.", "Слегка округлены.", "Приоткрыта.", "Звонкий, без дрожания и ударов.", "Раскатистое русское «р»."] }
+};
+function openCard(sign) {
+  const c = CARDS[sign];
+  $("artBody").innerHTML = `<h1>Звук [${sign}]</h1>
+  <div class="draw"><figure>${c.side}<figcaption>Сбоку</figcaption></figure><figure>${c.front}<figcaption>Спереди</figcaption></figure></div>
+  ${["Язык", "Губы", "Челюсть", "Голос и воздух", "Частая ошибка"].map((t, i) => `<p><b>${t}.</b> ${c.info[i]}</p>`).join("")}
+  <div class="ex3">${c.words.map(w => `<button data-ex="${w}">🔊 ${w}</button>`).join("")}</div>
+  <small>Схема упрощённая: показывает главное положение органов речи.</small>`;
+  $("art").hidden = false; $("art").scrollTop = 0;
+}
+
+$("cards").onclick = e => { const s = e.target.closest("[data-card]")?.dataset.card; if (s) { silence(); openCard(s); } };
+$("artBody").onclick = e => {
+  const word = e.target.closest("[data-ex]")?.dataset.ex;
+  if (!word) return;
+  quiet();
+  const found = words.find(w => w.word === word);
+  clip(found ? `${found.id}_w` : `ipa_${word}`, 1).catch(x => { if (x.name !== "AbortError") speak(word, 1); });
+};
+$("closeArt").onclick = () => { silence(); $("art").hidden = true; };
 document.fonts?.ready.then(() => fit());
 load().then(cloudLoad);
 </script>
