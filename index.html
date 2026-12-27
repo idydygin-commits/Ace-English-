@@ -196,7 +196,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="sounds"></div>
 </div>
 
-<script src="voice.js?v=1"></script>
+<script src="voice.js?v=2"></script>
 <script>
 // Ссылка на CSV. По умолчанию это файл words.csv рядом с index.html.
 // Для Google Таблицы: Файл → Поделиться → Опубликовать в интернете → CSV, и вставьте ссылку сюда.
@@ -455,10 +455,12 @@ try { voice = localStorage.getItem(VOICEKEY); } catch {}
 const chosen = !!voice; voice = voice || "f";
 // Запись выбранным голосом; если её ещё нет, играет прежняя
 function clip(name, speed) {
-  const go = url => { player.src = url; player.playbackRate = speed; return player.play(); };
+  const go = (url, rate = speed) => { player.src = url; player.playbackRate = rate; return player.play(); };
   const old = () => go(`audio/${name}.mp3?v=5`);
-  const own = window.RECORDED?.[name]; // записи из voice.js
-  return own ? go(own).catch(e => { if (e.name === "AbortError") throw e; return old(); }) : old();
+  // Для медленной фразы берём настоящую медленную запись, если она есть
+  const slow = speed < 1 && name.endsWith("_p") ? window.RECORDED?.[name.slice(0, -2) + "_s"] : null;
+  const own = slow || window.RECORDED?.[name]; // записи из voice.js
+  return own ? go(own, slow ? 1 : speed).catch(e => { if (e.name === "AbortError") throw e; return old(); }) : old();
 }
 const clipName = field => `${current.id}_${field === "word" ? "w" : "p"}`;
 function setVoice(v) {
