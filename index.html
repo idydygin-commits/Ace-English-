@@ -155,6 +155,9 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #menu .mode{padding:7px 14px;min-height:0;font-size:17px}
 #menu .mode small{font-size:13px}
 #menu .row button{min-height:40px}
+#menu .mode{flex:1 0 auto;border:1.5px solid var(--gold)}
+#menu .mode small{margin-top:2px}
+#menu .openIpa{border:1.5px solid var(--gold)}
 </style>
 </head>
 <body>
@@ -779,6 +782,23 @@ $("voices").onclick = e => {
   clip("1_p", 1).catch(() => {}); // сразу даём послушать выбранный голос
 };
 setVoice(voice);
+$("lessonBtn").onclick = () => {
+  $("list").textContent = "";
+  for (const o of $("module").options) {
+    const list = words.filter(w => w.module === o.value), seen = list.filter(w => progress[w.id]).length;
+    const b = document.createElement("button"), title = document.createElement("span"), count = document.createElement("small"), bar = document.createElement("div"), fill = document.createElement("i");
+    title.textContent = o.value;
+    count.textContent = seen === list.length ? "✓ пройден" : `${seen} из ${list.length}`;
+    bar.className = "bar"; fill.style.width = seen / list.length * 100 + "%"; bar.append(fill);
+    b.className = "lesson"; b.setAttribute("aria-current", o.value === $("module").value);
+    b.append(title, count, bar);
+    b.onclick = () => { $("module").value = o.value; $("lessons").hidden = true; menu(); if (seen === list.length) start("new"); };
+    $("list").append(b);
+  }
+  $("lessons").hidden = false;
+  $("list").querySelector('[aria-current=true]')?.scrollIntoView({ block: "center" });
+};
+$("closeLessons").onclick = () => { $("lessons").hidden = true; };
 document.fonts?.ready.then(() => fit());
 load().then(cloudLoad);
 </script>
