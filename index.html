@@ -140,6 +140,21 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #voices span{grid-column:1/-1}
 #voices button{min-height:40px}
 #voices button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+/* всё меню на одном экране */
+#menu{gap:6px}
+#menu .brand{padding:6px 12px;border-radius:16px}
+#menu .brand img{width:44px;height:44px}
+#menu .brand b{font-size:21px}
+#menu h1{font-size:21px}
+#stages div{padding:1px 0}
+#stages b{font-size:19px}
+#voices{display:flex;align-items:center;gap:6px}
+#voices span{flex:1}
+#goal button,#voices button{min-height:34px}
+#lessonBtn{min-height:42px;padding:6px 14px}
+#menu .mode{padding:7px 14px;min-height:0;font-size:17px}
+#menu .mode small{font-size:13px}
+#menu .row button{min-height:40px}
 </style>
 </head>
 <body>
@@ -152,7 +167,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="stages"></div>
   <div id="goal" role="group" aria-label="Цель на день"><span>Новых слов в день:</span><button>5</button><button>10</button><button>15</button><button>20</button></div>
   <select id="module" hidden></select>
-  <div id="voices" role="group" aria-label="Голос диктора"><span>Голос диктора (пока в уроке 1):</span><button data-voice="f">🔊 Женский</button><button data-voice="m">🔊 Мужской</button></div>
+  <div id="voices" role="group" aria-label="Голос диктора"><span>Голос (урок 1):</span><button data-voice="f">🔊 Женский</button><button data-voice="m">🔊 Мужской</button></div>
   <button id="lessonBtn"></button>
   <button class="mode" id="mNew"><span id="tNew">Новые слова</span><small id="nNew"></small></button>
   <button class="mode" id="mReview">Повторить сегодня<small id="nReview"></small></button>
