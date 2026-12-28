@@ -160,6 +160,8 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #menu .openIpa{border:1.5px solid var(--gold)}
 #art{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:8px 12px 24px;max-width:480px;margin:auto;z-index:7}
 #cards,.ex3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#cards{grid-template-columns:repeat(4,1fr)}
+#cards button{font-size:13px;padding:4px 2px}
 #cards button,.ex3 button{border:1.5px solid var(--gold);padding:6px}
 .draw{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:8px 0}
 .draw figure{background:var(--card);border-radius:14px;padding:6px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:12px;color:var(--hint)}
@@ -219,7 +221,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div class="top"><button id="closeIpa">← Назад</button></div>
   <p id="intro">Транскрипция показывает, как произносится слово. Русские сравнения приблизительны. Нажмите на строку с 🔊, чтобы услышать слово-пример.</p>
   <h2>Как произнести: карточки звуков</h2>
-  <div id="cards"><button data-card="θ">[θ] think</button><button data-card="w">[w] why</button><button data-card="r">[r] ready</button></div>
+  <div id="cards"><button data-card="θ">[θ] think</button><button data-card="w">[w] why</button><button data-card="r">[r] ready</button><button data-card="ð">[ð] this</button><button data-card="v">[v] five</button><button data-card="ŋ">[ŋ] morning</button><button data-card="æ">[æ] bad</button><button data-card="ɜː">[ɜː] work</button></div>
   <div id="sounds"></div>
 </div>
 
@@ -812,15 +814,15 @@ $("lessonBtn").onclick = () => {
 };
 $("closeLessons").onclick = () => { $("lessons").hidden = true; };
 // Карточки звуков: вид сбоку (лицо слева) и вид губ спереди
-const SIDE = (tongue, lips, extra) => `<svg viewBox="0 0 180 170" role="img" aria-label="Вид сбоку">
+const SIDE = (tongue, lips, extra, dy = 0, velum = "Q146 58 156 74") => `<svg viewBox="0 0 180 ${170 + dy}" role="img" aria-label="Вид сбоку">
 <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M48 8 C40 26 24 42 20 52 L34 58"/>
-<path d="M52 70 L62 62 Q68 50 80 46 Q105 36 128 48 Q146 58 156 74" /><path d="M164 34 L164 165"/>
-<path d="M44 124 Q42 150 70 160 L110 166"/><path d="${lips}" fill="#b9685c" stroke="#7c352d" stroke-width="2"/></g>
+<path d="M52 70 L62 62 Q68 50 80 46 Q105 36 128 48 ${velum}" /><path d="M164 34 L164 165"/>
+<path d="M44 124 Q42 150 70 160 L110 166" transform="translate(0 ${dy})"/></g>${lips.split("|").map((d, i) => `<path d="${d}" fill="#b9685c" stroke="#7c352d" stroke-width="2" transform="translate(0 ${i ? dy : 0})"/>`).join("")}
 <path d="${tongue}" fill="#d98373" stroke="#8d4237" stroke-width="2"/>
-<g fill="#fff" stroke="currentColor" stroke-width="2"><path d="M50 68 L60 68 L55 86 Z"/><path d="M51 112 L61 112 L56 95 Z"/></g>${extra}</svg>`;
-const LIPS = "M34 58 C24 62 27 77 41 76 C50 75 48 66 44 63 Z M44 124 C46 116 28 114 33 103 C37 95 50 99 48 107 C47 114 40 117 44 124 Z",
-  ROUND = "M34 58 C16 62 12 80 28 82 C44 84 49 72 44 64 Z M44 124 C46 116 14 116 18 101 C22 89 48 92 49 104 C49 114 40 117 44 124 Z";
+<g fill="#fff" stroke="currentColor" stroke-width="2"><path d="M50 68 L60 68 L55 86 Z"/><path d="M51 112 L61 112 L56 95 Z" transform="translate(0 ${dy})"/></g>${extra}</svg>`;
+const LIPS = "M34 58 C24 62 27 77 41 76 C50 75 48 66 44 63 Z|M44 124 C46 116 28 114 33 103 C37 95 50 99 48 107 C47 114 40 117 44 124 Z",
+  ROUND = "M34 58 C16 62 12 80 28 82 C44 84 49 72 44 64 Z|M44 124 C46 116 14 116 18 101 C22 89 48 92 49 104 C49 114 40 117 44 124 Z";
 const front = inner => `<svg viewBox="0 0 120 90" role="img" aria-label="Вид губ спереди">${inner}</svg>`;
 const lip = d => `<path d="${d}" fill="#b9685c" stroke="#7c352d" stroke-width="2" fill-rule="evenodd"/>`;
 const CARDS = {
@@ -833,14 +835,39 @@ const CARDS = {
     front: front(lip("M32 45 Q42 20 60 27 Q78 20 88 45 Q78 72 60 71 Q42 72 32 45Z M51 45 a9 8 0 1 0 18 0 a9 8 0 1 0 -18 0Z")),
     info: ["Задняя часть поднята к мягкому нёбу, кончик внизу.", "Округлены и вытянуты вперёд, затем быстро раскрываются.", "Почти закрыта, открывается на следующем гласном.", "Звонкий, скользит в гласный.", "«в» с зубами на губе: west звучит как vest."] },
   "r": { words: ["ready", "right", "room"],
-    side: SIDE("M78 68 Q82 66 84 73 Q92 94 112 90 Q136 80 148 96 Q156 108 152 160 L112 160 Q100 122 82 104 Q70 82 78 68 Z", "M34 58 C20 62 21 79 36 79 C48 79 49 69 44 64 Z M44 124 C46 116 22 115 26 102 C30 92 49 95 48 106 C48 114 40 117 44 124 Z", ""),
+    side: SIDE("M78 68 Q82 66 84 73 Q92 94 112 90 Q136 80 148 96 Q156 108 152 160 L112 160 Q100 122 82 104 Q70 82 78 68 Z", "M34 58 C20 62 21 79 36 79 C48 79 49 69 44 64 Z|M44 124 C46 116 22 115 26 102 C30 92 49 95 48 106 C48 114 40 117 44 124 Z", ""),
     front: front(lip("M22 45 Q42 19 60 27 Q78 19 98 45 Q78 72 60 71 Q42 72 22 45Z M40 45 Q60 33 80 45 Q60 58 40 45Z")),
     info: ["Кончик поднят к задней части альвеол и не касается их. Бока языка у верхних задних зубов.", "Слегка округлены.", "Приоткрыта.", "Звонкий, без дрожания и ударов.", "Раскатистое русское «р»."] }
 };
+const TEETH = y => `<path d="M36 ${y} Q60 ${y-5} 84 ${y} L84 ${y+6} L36 ${y+6}Z" fill="#fff" stroke="#888"/>`;
+const TH = CARDS["θ"];
+// Схема гласных: слева передние, сверху верхние
+const CHART = (x, y) => `<svg viewBox="0 0 120 90" role="img" aria-label="Положение языка"><path d="M10 10 L110 10 L110 80 L45 80 Z" fill="none" stroke="currentColor"/><circle cx="${x}" cy="${y}" r="7" fill="#c9a14a"/><text x="12" y="8" font-size="8" fill="currentColor">впереди</text><text x="86" y="8" font-size="8" fill="currentColor">сзади</text></svg>`;
+Object.assign(CARDS, {
+  "ð": { words: ["this", "mother", "father"], side: TH.side, front: TH.front,
+    info: ["Как для [θ]: кончик у верхних зубов или чуть между ними.", "Нейтральные.", "Чуть приоткрыта.", "С голосом: связки вибрируют, воздух идёт через щель.", "«з» или «д»: this звучит как zis или dis."] },
+  "v": { words: ["five", "evening", "give"],
+    side: SIDE("M62 104 Q80 92 108 94 Q140 96 150 120 L152 160 L110 160 Q100 122 66 112 Q58 108 62 104 Z", "M34 58 C24 62 27 77 41 76 C50 75 48 66 44 63 Z|M44 124 C46 112 30 100 40 88 C48 78 62 82 56 90 C52 100 40 112 44 124 Z", ""),
+    front: front(lip("M16 45 Q42 24 60 31 Q78 24 104 45 Q80 72 60 70 Q40 72 16 45Z M28 44 Q60 36 92 44 Q60 52 28 44Z") + TEETH(43)),
+    info: ["Лежит спокойно, в звуке не участвует.", "Нижняя губа слегка касается верхних зубов.", "Почти закрыта.", "С голосом, воздух проходит между губой и зубами.", "Губы трубочкой, как для [w], или «ф» на конце слова."] },
+  "ŋ": { words: ["morning", "thank you", "drink"],
+    side: SIDE("M62 108 Q82 104 100 90 Q118 62 138 80 Q154 96 152 160 L112 160 Q100 120 66 114 Q58 111 62 108 Z", LIPS, `<path d="M156 68 Q150 30 80 28 Q55 28 40 44 m2 -10 l-3 11 l11 -2" fill="none" stroke="#c9a14a" stroke-width="3"/>`, 0, "Q138 58 136 82"),
+    front: front(lip("M16 45 Q42 20 60 28 Q78 20 104 45 Q80 74 60 72 Q40 74 16 45Z M32 45 Q60 36 88 45 Q60 55 32 45Z")),
+    info: ["Задняя часть прижата к опущенному мягкому нёбу.", "Нейтральные.", "Приоткрыта.", "С голосом, воздух идёт только через нос.", "Отдельное «г» на конце: sing звучит как «синг»."] },
+  "æ": { words: ["bad", "have", "family"],
+    side: SIDE("M60 118 Q76 108 100 108 Q138 108 150 130 L152 170 L112 170 Q100 134 66 126 Q56 122 60 118 Z", LIPS, "", 12), chart: CHART(42, 66),
+    front: front(lip("M14 45 Q40 6 60 14 Q80 6 106 45 Q82 90 60 86 Q38 90 14 45Z M28 45 Q60 14 92 45 Q60 76 28 45Z")),
+    info: ["Низко и впереди, кончик за нижними зубами.", "Не округлены, чуть растянуты.", "Широко открыта.", "Гласный с голосом.", "Русское «э»: bad звучит как bed."] },
+  "ɜː": { words: ["work", "learn", "early"],
+    side: SIDE("M60 108 Q80 94 104 88 Q134 88 148 110 Q154 125 152 164 L112 164 Q100 126 66 116 Q56 112 60 108 Z", LIPS, "", 4), chart: CHART(70, 45),
+    front: front(lip("M16 45 Q42 18 60 26 Q78 18 104 45 Q80 76 60 74 Q40 76 16 45Z M32 45 Q60 30 88 45 Q60 62 32 45Z")),
+    info: ["В середине рта, на средней высоте, расслаблен.", "Нейтральные: не округлять и не растягивать.", "Приоткрыта наполовину.", "Долгий гласный с голосом, «р» не звучит.", "«о» или «ё» с округлёнными губами: work путают с walk."] }
+});
+
 function openCard(sign) {
   const c = CARDS[sign];
   $("artBody").innerHTML = `<h1>Звук [${sign}]</h1>
-  <div class="draw"><figure>${c.side}<figcaption>Сбоку</figcaption></figure><figure>${c.front}<figcaption>Спереди</figcaption></figure></div>
+  <div class="draw"><figure>${c.side}<figcaption>Сбоку</figcaption></figure><figure>${c.front}<figcaption>Спереди</figcaption>${c.chart ? c.chart + "<figcaption>Положение языка</figcaption>" : ""}</figure></div>
   ${["Язык", "Губы", "Челюсть", "Голос и воздух", "Частая ошибка"].map((t, i) => `<p><b>${t}.</b> ${c.info[i]}</p>`).join("")}
   <div class="ex3">${c.words.map(w => `<button data-ex="${w}">🔊 ${w}</button>`).join("")}</div>
   <small>Схема упрощённая: показывает главное положение органов речи.</small>`;
