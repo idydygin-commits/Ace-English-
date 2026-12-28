@@ -482,11 +482,21 @@ const VOICEKEY = "diggins-voice";
 let voice = null;
 try { voice = localStorage.getItem(VOICEKEY); } catch {}
 const chosen = !!voice; voice = voice || "f";
+// Список записей, сделанных через ElevenLabs
+let api = {};
+fetch("audio/eleven.json?t=" + Date.now()).then(r => r.ok ? r.json() : {}).then(list => {
+  api = list;
+  if (Object.keys(api).length) $("voices").querySelector("span").textContent = "Голос:";
+}).catch(() => {});
 // Запись выбранным голосом; если её ещё нет, играет прежняя
 function clip(name, speed) {
   const go = (url, rate = speed) => { player.src = url; player.playbackRate = rate; return player.play(); };
   const old = () => go(`audio/${name}.mp3?v=5`);
   // Для медленной фразы берём настоящую медленную запись, если она есть
+  const slowName = speed < 1 && name.endsWith("_p") ? name.slice(0, -2) + "_s" : null;
+  const file = [slowName, name].map(n => n && `audio/${voice}/${n}.mp3`).find(f => api[f]);
+  if (file) return go(`${file}?v=${api[file].slice(0, 8)}`, file.endsWith("_s.mp3") ? 1 : speed)
+    .catch(e => { if (e.name === "AbortError") throw e; return old(); });
   const who = voice === "m" ? "m_" : "";
   const slow = speed < 1 && name.endsWith("_p") ? window.RECORDED?.[who + name.slice(0, -2) + "_s"] : null;
   const own = slow || window.RECORDED?.[who + name]; // записи из voice.js
