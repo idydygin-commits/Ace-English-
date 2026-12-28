@@ -20,10 +20,12 @@ jobs:
           VOICES = {'f': 'ptxpFJLWmX9O3Ffk7bIj', 'm': '9IzcwKmvwJcw58h3KnlH'}  # Lottie, Julian
           MODEL = 'eleven_multilingual_v2'
           SAY = {'live': 'to live'}
+          REDO = []  # что переписать заново, например ['audio/f/5_w.mp3']
           texts = {}
           for r in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
               texts[f"{r['id']}_w"] = SAY.get(r['word'], r['word']) + '.'
               texts[f"{r['id']}_p"] = r['phrase_en']
+              texts[f"{r['id']}_s"] = r['phrase_en']  # медленная фраза
           for w in 'happy car boy here this usually job yes ready'.split():
               texts['ipa_' + w] = w + '.'
           os.makedirs('audio/f', exist_ok=True)
@@ -33,12 +35,15 @@ jobs:
           for v, voice in VOICES.items():
               for name, text in texts.items():
                   out = f'audio/{v}/{name}.mp3'
-                  mark = hashlib.sha1(f'{voice}|{MODEL}|{text}'.encode()).hexdigest()
-                  if done.get(out) == mark and os.path.exists(out):
+                  body = {'text': text, 'model_id': MODEL}
+                  if name.endswith('_s'):
+                      body['voice_settings'] = {'speed': 0.8}
+                  mark = hashlib.sha1(f'{voice}|{json.dumps(body, sort_keys=True)}'.encode()).hexdigest()
+                  if out not in REDO and done.get(out) == mark and os.path.exists(out):
                       continue  # уже записано, кредиты не тратим
                   req = urllib.request.Request(
-                      f'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128',
-                      data=json.dumps({'text': text, 'model_id': MODEL}).encode(),
+                      f'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_64',
+                      data=json.dumps(body).encode(),
                       headers={'xi-api-key': os.environ['KEY'].strip(), 'Content-Type': 'application/json'})
                   try:
                       data = urllib.request.urlopen(req, timeout=60).read()
