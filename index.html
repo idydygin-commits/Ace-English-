@@ -495,7 +495,7 @@ function clip(name, speed) {
   // Для медленной фразы берём настоящую медленную запись, если она есть
   const slowName = speed < 1 && name.endsWith("_p") ? name.slice(0, -2) + "_s" : null;
   const file = [slowName, name].map(n => n && `audio/${voice}/${n}.mp3`).find(f => api[f]);
-  if (file) return go(`${file}?v=${api[file].slice(0, 8)}`, file.endsWith("_s.mp3") ? 1 : speed)
+  if (file) return go(`${file}?v=${api[file].slice(0, 8)}&c=1`, file.endsWith("_s.mp3") ? 1 : voice === "m" && file.endsWith("_p.mp3") && speed === 1 ? 1.12 : speed)
     .catch(e => { if (e.name === "AbortError") throw e; return old(); });
   const who = voice === "m" ? "m_" : "";
   const slow = speed < 1 && name.endsWith("_p") ? window.RECORDED?.[who + name.slice(0, -2) + "_s"] : null;

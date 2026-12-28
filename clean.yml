@@ -1,0 +1,66 @@
+name: Чистка Lottie
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/clean.yml']
+  workflow_run:
+    workflows: ['Голоса ElevenLabs']
+    types: [completed]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - run: |
+          cat > /tmp/clean.py <<'PY'
+          import glob, hashlib, json, os, subprocess
+          import numpy as np
+          LOG = 'audio/clean.json'
+          done = json.load(open(LOG)) if os.path.exists(LOG) else {}
+          sha = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()
+          RATE, N = 16000, 320  # окна по 20 мс
+          for path in sorted(glob.glob('audio/f/*.mp3')):
+              if done.get(path) == sha(path):
+                  continue
+              raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', path, '-ac', '1', '-ar', str(RATE), '-f', 's16le', '-'])
+              x = np.frombuffer(raw, np.int16) / 32768
+              loud = [np.sqrt(np.mean(x[i:i+N] ** 2)) > 0.01 for i in range(0, len(x) - N + 1, N)]  # громче -40 дБ
+              parts = []
+              for i, on in enumerate(loud):
+                  if not on:
+                      continue
+                  if parts and i == parts[-1][1]:
+                      parts[-1][1] = i + 1
+                  else:
+                      parts.append([i, i + 1])
+              # короткий звук после долгой паузы в самом конце: это щелчок
+              while len(parts) > 1 and parts[-1][1] - parts[-1][0] <= 4 and parts[-1][0] - parts[-2][1] >= 10:
+                  parts.pop()
+              if not parts:
+                  continue
+              end = min(len(x) / RATE, parts[-1][1] * 0.02 + 0.14)
+              subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-af',
+                              f'atrim=0:{end:.3f},afade=t=out:st={end-0.07:.3f}:d=0.07',
+                              '-ac', '1', '-b:a', '64k', '/tmp/out.mp3'], check=True)
+              open(path, 'wb').write(open('/tmp/out.mp3', 'rb').read())
+              done[path] = sha(path)
+          json.dump(done, open(LOG, 'w'))
+          PY
+          python3 /tmp/clean.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add audio
+          git diff --cached --quiet && exit 0
+          git commit -m "Чистка концов"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || true
