@@ -65,4 +65,3 @@ jobs:
           git pull --rebase
           git push
           gh api -X POST repos/${{ github.repository }}/pages/builds || true
- 
