@@ -11,16 +11,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Запись
         env:
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           cat > /tmp/tts.py <<'PY'
-          import csv, hashlib, json, os, sys, urllib.request, urllib.error
+          import csv, hashlib, json, os, re, subprocess, sys, urllib.request, urllib.error
           VOICES = {'f': 'ptxpFJLWmX9O3Ffk7bIj', 'm': '9IzcwKmvwJcw58h3KnlH'}  # Lottie, Julian
           MODEL = 'eleven_multilingual_v2'
           SAY = {'live': 'to live'}
           REDO = []  # что переписать заново, например ['audio/f/5_w.mp3']
+          TAIL = ' <break time="1s" />'  # пауза после фразы, потом всё лишнее отрезается
+
+          def cut(data, out):
+              open('/tmp/a.mp3', 'wb').write(data)
+              for d in (0.7, 0.4):
+                  log = subprocess.run(['ffmpeg', '-i', '/tmp/a.mp3', '-af', f'silencedetect=noise=-40dB:d={d}', '-f', 'null', '-'],
+                                       capture_output=True, text=True).stderr
+                  starts = [float(s) for s in re.findall(r'silence_start: ([\d.]+)', log) if float(s) > 0.2]
+                  if starts:
+                      end = starts[0] + 0.15
+                      subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '/tmp/a.mp3', '-af',
+                                      f'atrim=0:{end:.3f},afade=t=out:st={end - 0.06:.3f}:d=0.06', '-b:a', '64k', out], check=True)
+                      return
+              print('ПРОВЕРИТЬ, пауза не найдена:', out)
+              open(out, 'wb').write(data)
+
           texts = {}
           for r in csv.DictReader(open('words.csv', encoding='utf-8-sig')):
               texts[f"{r['id']}_w"] = SAY.get(r['word'], r['word']) + '.'
@@ -38,6 +55,8 @@ jobs:
                   body = {'text': text, 'model_id': MODEL}
                   if name.endswith('_s'):
                       body['voice_settings'] = {'speed': 0.8}
+                  if v == 'f':
+                      body['text'] += TAIL
                   mark = hashlib.sha1(f'{voice}|{json.dumps(body, sort_keys=True)}'.encode()).hexdigest()
                   if out not in REDO and done.get(out) == mark and os.path.exists(out):
                       continue  # уже записано, кредиты не тратим
@@ -49,7 +68,10 @@ jobs:
                       data = urllib.request.urlopen(req, timeout=60).read()
                   except urllib.error.HTTPError as e:
                       sys.exit(f'ОШИБКА {e.code} ({v}, {text}): {e.read().decode()[:500]}')
-                  open(out, 'wb').write(data)
+                  if v == 'f':
+                      cut(data, out)
+                  else:
+                      open(out, 'wb').write(data)
                   done[out] = mark
                   json.dump(done, open(path, 'w'))
           print('Все записи готовы')
