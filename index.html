@@ -132,6 +132,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 .lesson small{font-weight:400}
 .lesson .bar{grid-column:1/-1;background:var(--soft)}
 #recRow{display:flex;gap:8px}
+#manual>[hidden]{display:none}
 #rec{flex:1;min-height:50px;background:var(--btn);color:var(--btnt)}
 #rec.on{background:var(--bad);color:#fff}
 #replay{border:1px solid var(--gold)}
@@ -168,6 +169,15 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 .draw svg{width:100%;color:var(--text)}
 #artBody p{margin:6px 0;font-size:15px}
 .ex3{margin:10px 0}
+#options{display:grid;gap:8px;margin-top:16px}
+#options button{background:var(--soft);min-height:52px;font-size:18px;border:1.5px solid var(--gold)}
+#options .right{background:var(--ok);color:#fff}
+#options .wrong{background:var(--bad);color:#fff}
+#nextBtn{width:100%;min-height:50px;margin-top:8px;background:var(--btn);color:var(--btnt)}
+.top #count{font-size:12px;text-align:right;max-width:40%}
+#fit.ask{display:flex;flex-direction:column}
+#fit.ask #show{order:9;margin-top:24px}
+#fit.ask #translation{font-size:34px;margin:24px 0 0}
 </style>
 </head>
 <body>
@@ -196,6 +206,7 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
     <p id="tip" class="hint"></p>
     <button id="show">Показать перевод</button>
     <b id="translation" class="tr"></b>
+    <div id="options" hidden></div>
     <div class="example">
       <p id="phrase" lang="en"></p>
       <p id="phraseRu" class="hint tr"></p>
@@ -208,7 +219,8 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
   <div id="manual">
     <div id="recRow"><button id="rec">🎙 Записать себя: фразу</button><button id="replay" hidden>▶ Ещё раз</button></div>
     <button id="mic">Проверить, понял ли телефон</button>
-    <div class="row" style="margin-top:8px"><button id="hard">Повторить</button><button id="know">Знаю уверенно</button></div>
+    <div class="row" style="margin-top:8px"><button id="hard">Не вспомнил</button><button id="know">Вспомнил</button></div>
+    <button id="nextBtn">Дальше →</button>
   </div>
   <div id="auto" hidden><div id="turn" aria-live="polite"></div><button id="pause">⏸ Пауза</button></div>
 </section>
@@ -356,10 +368,77 @@ function menu() {
   $("nReview").textContent = today().length ? `Слов на сегодня: ${today().length}` : "На сегодня всё повторено";
 }
 
+// Шаги обучения: intro (знакомство), pick (выбор перевода), recall (вспомнить по-русски), look (просмотр), audio
+const mixed = list => list.map(x => [Math.random(), x]).sort((a,b) => a[0] - b[0]).map(x => x[1]);
+function plan(m, list) {
+  const as = (step, l) => l.map(w => ({ ...w, step }));
+  if (m === "audio") return as("audio", list);
+  if (m === "review") return list.map(w => ({ ...w, step: progress[w.id].box <= 1 ? "pick" : "recall" }));
+  if (!fresh().length) return as("look", list);
+  const out = [];
+  for (let i = 0; i < list.length; i += 5) {
+    const part = list.slice(i, i + 5);
+    out.push(...as("intro", part), ...as("pick", mixed(part)), ...as("recall", mixed(part)));
+  }
+  return out;
+}
+const see = (id, on) => $(id).hidden = !on;
+// Что видно на карточке на каждом шаге
+function arrange(open) {
+  const step = current.step, all = step === "intro" || step === "look" || step === "audio" || (step === "recall" && open);
+  reveal(all);
+  const ask = step === "recall" && !open;
+  $("fit").classList.toggle("ask", ask);
+  document.querySelector(".head").hidden = ask;
+  see("stress", !ask);
+  see("tip", step === "intro" || step === "look");
+  see("translation", all || ask);
+  see("phraseRu", all || ask);
+  see("phrase", all);
+  document.querySelector(".example").hidden = step === "pick";
+  see("phraseButtons", all && step !== "audio");
+  see("show", ask); $("show").textContent = "Показать ответ";
+  see("options", step === "pick");
+  see("recRow", all);
+  see("mic", all && !inTelegram);
+  see("hard", step === "recall" && open);
+  see("know", step === "recall" && open);
+  see("nextBtn", step === "intro" || step === "look");
+  if (step === "pick") options();
+  fit();
+}
+function options() {
+  const item = current, box = $("options"); box.textContent = "";
+  const near = mixed(words.filter(w => w.module === item.module && w.translation !== item.translation));
+  const choices = mixed([item, ...near.slice(0, 3)]);
+  for (const w of choices) {
+    const b = document.createElement("button");
+    b.textContent = w.translation; b.dataset.id = w.id;
+    b.onclick = () => {
+      if (box.dataset.done) return;
+      box.dataset.done = "1";
+      const right = w.id === item.id;
+      b.className = right ? "right" : "wrong";
+      box.querySelector(`[data-id="${item.id}"]`).className = "right";
+      tg?.HapticFeedback?.notificationOccurred(right ? "success" : "error");
+      if (right) setTimeout(() => { if (current === item && !$("study").hidden) mode === "review" ? rate(true) : advance(); }, 900);
+      else { if (progress[item.id]) save(false); see("nextBtn", true); }
+    };
+    box.append(b);
+  }
+  delete box.dataset.done;
+}
+function advance(again) {
+  const item = queue.shift();
+  if (again) queue.splice(3, 0, item);
+  next();
+}
+
 function start(m) {
   mode = m;
   const unseen = [...fresh(), ...words.filter(w => !progress[w.id] && w.module !== $("module").value)];
   queue = m === "review" ? today() : m === "new" && fresh().length ? unseen.slice(0, goal - newToday() > 0 ? goal - newToday() : goal) : lesson();
+  queue = plan(m, queue);
   $("done").textContent = "";
   if (!queue.length) return;
   paused = false;
@@ -389,7 +468,8 @@ function next() {
     }
     stopAll(); $("turn").textContent = "🎉 Урок прослушан"; $("pause").textContent = "В меню"; return;
   }
-  $("count").textContent = `Осталось: ${queue.length}`;
+  const NAMES = { intro: "Знакомство", pick: "Выбор перевода", recall: "Вспомните по-английски", look: "Просмотр" };
+  $("count").textContent = `${NAMES[current.step] ? NAMES[current.step] + " · " : ""}${queue.length}`;
   $("word").textContent = current.word;
   const [, sound, tip = ""] = current.stress_hint.match(/^([^(]*?)\s*(?:\((.*)\))?$/s) || [, current.stress_hint];
   $("stress").textContent = "";
@@ -410,11 +490,12 @@ function next() {
   $("phraseRu").textContent = current.phrase_ru;
   $("pipa").textContent = current.phrase_ipa || ""; $("ptip").textContent = current.phrase_tip || "";
   show("");
-  reveal(mode === "audio");
-  if (mode === "audio" && !paused) train();
+  arrange(false);
+  if (mode === "audio") { if (!paused) train(); }
+  else if (current.step !== "recall") say("word", 1);
 }
 
-function rate(known) {
+function save(known) {
   const old = progress[current.id];
   const early = known && old && !old.hard && old.due > Date.now(); // повтор раньше срока
   const box = known ? Math.min((old?.box || 0) + 1, 5) : 0;
@@ -422,10 +503,11 @@ function rate(known) {
   countDay(!old);
   cloudSave();
   try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch {}
-  queue.shift();
-  if (!known) queue.splice(3, 0, current);
+}
+function rate(known) {
+  save(known);
   tg?.HapticFeedback?.impactOccurred("light");
-  next();
+  advance(!known);
 }
 
 // Облачное сохранение в Telegram: прогресс переживает смену телефона
@@ -686,7 +768,7 @@ $("card").addEventListener("touchend", e => {
   if (!from) return;
   const dx = e.changedTouches[0].clientX - from.clientX, dy = e.changedTouches[0].clientY - from.clientY;
   from = null;
-  if (queue.length < 2 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (!["look", "audio"].includes(current?.step) || queue.length < 2 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
   run++;
   if (dx < 0) queue.push(queue.shift()); else queue.unshift(queue.pop());
   next();
@@ -694,7 +776,8 @@ $("card").addEventListener("touchend", e => {
 });
 $("sayWord").onclick = () => { if (mode === "audio") pause(); stopRec(); quiet(); if (!taker) { lastField = "word"; recLabel(); } say("word", 1); };
 document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { stopRec(); quiet(); if (!taker) { lastField = "phrase_en"; recLabel(); } say("phrase_en", +b.dataset.rate); });
-$("show").onclick = () => reveal(true);
+$("show").onclick = () => { arrange(true); say("word", 1); };
+$("nextBtn").onclick = () => advance(current.step === "pick");
 $("mic").onclick = () => { dropTake(); listen(); };
 $("rec").onclick = record;
 $("replay").onclick = compare;
