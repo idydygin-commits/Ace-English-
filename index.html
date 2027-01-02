@@ -191,6 +191,15 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 #manual.duo #nextBtn{margin-top:0}
 #manual.duo #rec{font-size:15px}
 #manual.duo .row{display:none}
+#task{font-size:16px;font-weight:600;margin-bottom:10px}
+#task:empty{display:none}
+#typing{display:grid;gap:8px;margin-top:16px}
+#typed{font:600 24px Onest,system-ui,sans-serif;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--gold);background:var(--soft);color:var(--text);min-width:0}
+#check{min-height:52px;background:var(--btn);color:var(--btnt)}
+#dunno{background:none;color:var(--link)}
+/* главный экран: кнопки обычной высоты, свободное место распределено */
+#menu{justify-content:space-between}
+#menu .mode{flex:0 0 auto;padding:13px 14px}
 </style>
 </head>
 <body>
@@ -213,12 +222,14 @@ em{background:none;color:var(--ok);text-decoration:underline 2px;text-underline-
 <section id="study" class="screen" hidden>
   <div class="top"><button id="back">← Меню</button><button class="openIpa">Значки ?</button><small id="count"></small></div>
   <div id="card"><div id="fit">
+    <p id="task"></p>
     <div class="head"><div id="word" lang="en"></div><button id="sayWord" aria-label="Послушать слово">🔊</button></div>
     <div id="stress"></div>
     <p id="tip" class="hint"></p>
     <button id="show">Показать перевод</button>
     <b id="translation" class="tr"></b>
     <div id="options" hidden></div>
+    <div id="typing" hidden><input id="typed" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Слово по-английски"><button id="check">Проверить</button><button id="dunno">Не помню</button></div>
     <div class="example">
       <p id="phrase" lang="en"></p>
       <p id="phraseRu" class="hint tr"></p>
@@ -409,14 +420,24 @@ function arrange(open) {
   see("phraseButtons", all && step !== "audio");
   const extra = all && step !== "audio" && !!current.phrase_ipa;
   see("more", extra); if (extra) $("speech").hidden = true;
-  see("show", ask); $("show").textContent = "Показать ответ";
+  see("show", false);
+  see("typing", ask);
+  if (ask) {
+    $("typed").value = "";
+    // первая буква и длина: чтобы было ясно, какое из похожих слов нужно
+    $("typed").placeholder = current.word.replace(/(?<!^)[a-z]/gi, "·");
+  }
+  const answered = step === "recall" && open;
+  $("task").textContent = step === "pick" ? "Что значит это слово?" : ask ? "Напишите по-английски и скажите вслух"
+    : answered ? (current.result ? "✓ Верно!" : current.typed ? `Вы написали: ${current.typed}` : "Запомните это слово") : "";
+  $("task").className = answered ? (current.result ? "ok" : "bad") : "";
   see("options", step === "pick");
   see("recRow", all);
   see("mic", false);
-  $("manual").classList.toggle("duo", step === "intro");
-  see("hard", step === "recall" && open);
-  see("know", step === "recall" && open);
-  see("nextBtn", step === "intro" || step === "look");
+  $("manual").classList.toggle("duo", step === "intro" || answered);
+  see("hard", false);
+  see("know", false);
+  see("nextBtn", step === "intro" || answered);
   if (step === "pick") options();
   fit();
 }
@@ -434,7 +455,7 @@ function options() {
       b.className = right ? "right" : "wrong";
       box.querySelector(`[data-id="${item.id}"]`).className = "right";
       tg?.HapticFeedback?.notificationOccurred(right ? "success" : "error");
-      if (right) setTimeout(() => { if (current === item && !$("study").hidden) mode === "review" ? rate(true) : advance(); }, 900);
+      if (right) setTimeout(() => { if (current === item && !$("study").hidden) mode === "review" ? rate(true) : advance(); }, 500);
       else { if (progress[item.id]) save(false); see("nextBtn", true); }
     };
     box.append(b);
@@ -504,6 +525,10 @@ function next() {
   $("pipa").textContent = current.phrase_ipa || ""; $("ptip").textContent = current.phrase_tip || "";
   show("");
   arrange(false);
+  for (const item of queue.slice(0, 2)) for (const n of [`${item.id}_w`, `${item.id}_p`]) {
+    const f = `audio/${voice}/${n}.mp3`;
+    if (api[f]) fetch(`${f}?v=${api[f].slice(0, 8)}&c=1`).catch(() => {});
+  }
   if (mode === "audio") { if (!paused) train(); }
   else if (current.step !== "recall") say("word", 1);
 }
@@ -785,7 +810,18 @@ $("sayWord").onclick = () => { if (mode === "audio") pause(); stopRec(); quiet()
 document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { stopRec(); quiet(); if (!taker) { lastField = "phrase_en"; recLabel(); } say("phrase_en", +b.dataset.rate); });
 $("show").onclick = () => { arrange(true); say("word", 1); };
 $("more").onclick = () => { $("speech").hidden = false; $("more").hidden = true; $("tip").hidden = true; fit(); };
-$("nextBtn").onclick = () => advance(current.step === "pick");
+$("nextBtn").onclick = () => current.step === "recall" ? rate(current.result) : advance(current.step === "pick");
+function answer(text) {
+  current.typed = text.trim();
+  current.result = clean(current.typed) === clean(current.word);
+  $("typed").blur();
+  arrange(true);
+  say("word", 1);
+  tg?.HapticFeedback?.notificationOccurred(current.result ? "success" : "error");
+}
+$("check").onclick = () => { if ($("typed").value.trim()) answer($("typed").value); };
+$("typed").onkeydown = e => { if (e.key === "Enter") $("check").onclick(); };
+$("dunno").onclick = () => answer("");
 $("mic").onclick = () => { dropTake(); listen(); };
 $("rec").onclick = record;
 $("replay").onclick = compare;
